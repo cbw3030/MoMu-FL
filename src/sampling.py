@@ -1,0 +1,145 @@
+#!/usr/bin/env python
+# -*- coding: utf-8 -*-
+# Same split logic as Federated-Learning-PyTorch-master/src/sampling.py (Cazzato et al.)
+
+from copy import deepcopy
+
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
+
+
+class Split:
+    def __init__(self, idxs, dist, emd):
+        self.idxs = idxs
+        self.dist = dist
+        self.emd = emd
+
+
+def earthmover_distance(dist):
+    dist = dist[~torch.all(dist == 0, axis=1)]
+    N_client = dist.sum(1, keepdims=True)
+    N = dist.sum()
+    q = dist / N_client
+    p = (dist).sum(0, keepdims=True) / N
+    emd = (torch.abs(q - p).sum(1, keepdims=True) * N_client).sum() / N
+    return emd
+
+
+def get_split(dataset, q_class, q_client):
+    if dataset is None:
+        return None
+
+    num_clients, num_classes = q_class.shape
+
+    split_idxs = {client_id: [] for client_id in range(num_clients)}
+    q_class_tilde = deepcopy(q_class)
+    split_dist = torch.zeros(num_clients, num_classes)
+
+    num_images_clients = (q_client * len(dataset)).round().to(int)
+    delta_images = len(dataset) - num_images_clients.sum().item()
+    client_id = 0
+    for i in range(abs(delta_images)):
+        num_images_clients[client_id % num_clients] += np.sign(delta_images)
+        client_id += 1
+
+    classes = set(range(num_classes))
+    idxs_classes = [set((np.array(dataset.targets) == cls).nonzero()[0]) for cls in range(num_classes)]
+
+    while True:
+        for cls in range(num_classes):
+            if len(idxs_classes[cls]) > 0:
+                for client_id in range(num_clients):
+                    if num_images_clients[client_id] > 0:
+                        num_images_client_class = min(
+                            (q_class_tilde[client_id, cls] * num_images_clients[client_id]).round().to(int).item(),
+                            len(idxs_classes[cls]),
+                        )
+                        idxs_client_class = list(
+                            np.random.choice(list(idxs_classes[cls]), num_images_client_class, replace=False)
+                        )
+                        split_idxs[client_id] += idxs_client_class
+                        idxs_classes[cls] -= set(idxs_client_class)
+                        num_images_clients[client_id] -= num_images_client_class
+                        split_dist[client_id, cls] += num_images_client_class
+                        if len(idxs_classes[cls]) == 0 and len(classes) > 1:
+                            classes -= {cls}
+                            q_class_tilde[:, cls] = 0
+                            idxs = (q_class_tilde == 0).all(1)
+                            q_class_tilde[idxs, list(classes)[0]] = 1
+                            q_class_tilde /= q_class_tilde.sum(1, keepdim=True)
+                            break
+
+        if num_images_clients.sum() == 0:
+            break
+
+    split_emd = {
+        'class': earthmover_distance(split_dist),
+        'client': torch.abs(split_dist.sum(1) / split_dist.sum() - torch.tensor([1 / num_clients] * num_clients)).sum(),
+    }
+    return Split(split_idxs, split_dist, split_emd)
+
+
+def get_splits(datasets, num_clients, iid, balance):
+    num_classes = len(datasets['train'].classes)
+
+    if iid == 0:
+        q_class = torch.zeros((num_clients, num_classes))
+        for client_id in range(num_clients):
+            q_class[client_id, np.random.randint(low=0, high=num_classes)] = 1
+    elif iid == float('inf'):
+        q_class = torch.tensor([(datasets['train'].targets == cls).sum() for cls in range(len(datasets['train'].classes))])
+        q_class = q_class / len(datasets['train'])
+        q_class = q_class.repeat(num_clients, 1)
+    else:
+        p_class = torch.tensor([(datasets['train'].targets == cls).sum() for cls in range(len(datasets['train'].classes))])
+        p_class = p_class / len(datasets['train'])
+        q_class = torch.distributions.dirichlet.Dirichlet(iid * p_class).sample((num_clients,))
+
+    if balance == 0:
+        q_client = torch.zeros(num_clients).reshape((num_clients, 1))
+        q_client[np.random.randint(low=0, high=num_clients)] = 1
+    elif balance == float('inf'):
+        q_client = (torch.ones(num_clients).divide(num_clients)).reshape((num_clients, 1))
+    else:
+        p_client = torch.ones(num_clients).divide(num_clients)
+        q_client = torch.distributions.dirichlet.Dirichlet(balance * p_client).sample().reshape((num_clients, 1))
+
+    splits = {}
+    for key in datasets.keys():
+        splits[key] = get_split(datasets[key], q_class, q_client)
+
+    return splits
+
+
+def get_splits_fig(splits, iid, balance):
+    types, titles = [], []
+    for typ in splits:
+        if splits[typ] is not None:
+            types.append(typ)
+            titles.append(typ.capitalize())
+    fig, ax = plt.subplots(1, len(types))
+
+    iid_str = '∞' if iid == float('inf') else '%g' % iid
+    balance_str = '∞' if balance == float('inf') else '%g' % balance
+
+    num_clients, num_classes = splits['train'].dist.shape
+    y = torch.arange(num_clients)
+    for i, typ in enumerate(types):
+        left = torch.zeros(num_clients)
+        for c in range(num_classes):
+            ax[i].barh(y, splits[typ].dist[:, c], left=left, height=1)
+            left += splits[typ].dist[:, c]
+        ax[i].set_xlim((0, max(left)))
+        ax[i].set_xlabel('Class distribution')
+        ax[i].set_title(titles[i])
+        if i == 0:
+            ax[i].set_ylabel('Client')
+        else:
+            ax[i].set_yticks([])
+
+    fig.suptitle('$α_{class} = %s, α_{client} = $%s' % (iid_str, balance_str))
+    fig.tight_layout()
+    fig.set_size_inches(4 * len(types), 4)
+
+    return fig

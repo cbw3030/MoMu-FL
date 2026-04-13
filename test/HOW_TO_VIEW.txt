@@ -1,0 +1,18 @@
+1) 复制实验结果到六个情景子文件夹（在 MoMu-FL 根目录执行；方法名已更名为 MoMu-FL）:
+   python test/gather_results.py
+   可加 --dry-run 只打印将要复制的路径、不真正复制。
+
+2) 若基线工程不在与 MoMu-FL 同级的 Federated-Learning-PyTorch-master，请编辑 test/gather_results.py 里的 BASELINE_ROOT。
+
+3) 两种基线固定为 FedAvgM、FedProx（runs 名中含 bl_fedavgm、bl_fedprox）；若改名请改 gather_results.py 中 _method_specs()。
+
+4) 用 TensorBoard 查看某一情景下某一种方法（PowerShell，在 MoMu-FL 根目录）:
+   cd "d:\Fault diagnosis project\MoMu-FL"
+   tensorboard --logdir="test\label_skew-0.35-2\momu-fl\runs"
+
+   对比同情景下多种方法：把父目录设为 logdir，TensorBoard 会把子文件夹当成不同 run（需各方法下 runs 里已有事件文件）:
+   tensorboard --logdir="test\label_skew-0.70-2"
+
+   若某方法的 baseline_fedavgm 或 baseline_fedprox 下 runs 为空，说明源目录里没有匹配到 bl_fedavgm / bl_fedprox 的同名实验；补跑基线后再执行 gather_results.py。
+
+5) 检查点与同名 save 文件在各自 test\<情景>\<方法>\save\ 下。
