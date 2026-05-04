@@ -1,0 +1,940 @@
+\documentclass[12pt,a4paper]{ctexart}
+
+\usepackage{amsmath,amssymb}
+\usepackage[super,numbers,sort&compress]{natbib}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{geometry}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\usepackage{tocloft}
+\usepackage{array}
+\usepackage[normalem]{ulem}
+\usepackage{mdframed}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds,shapes,arrows}
+
+% -------------------- 字体/字号（正文小四；中文宋体；英文 Times New Roman） --------------------
+% NOTE: Requires XeLaTeX (this template uses xelatex).
+\setCJKmainfont[BoldFont=SimSun]{SimSun} % 宋体（加粗显式指定）
+\setmainfont{Times New Roman}
+% 正文：小四 + 固定行间距 20pt + 默认非加粗
+\AtBeginDocument{\zihao{-4}\setlength{\baselineskip}{20pt}\mdseries} % 小四作为正文基准字号
+
+% 中文摘要/关键词标签的“加粗”有时会因粗体字形映射不稳定而看起来不够黑。
+% 这里对关键词标签做“合成加粗”（轻微左右偏移叠印），保证视觉上更明显。
+\newcommand{\tjuSyntheticBold}[1]{%
+  \begingroup
+  \setbox0=\hbox{#1}%
+  \rlap{\hbox to \wd0{\hss\kern0.12em\copy0}}%
+  \rlap{\hbox to \wd0{\hss\kern-0.12em\copy0}}%
+  \copy0%
+  \endgroup
+}
+
+% 图/表题注与表格内容统一为五号
+\DeclareCaptionFont{tjuwuhao}{\zihao{5}}
+\DeclareCaptionLabelSeparator{tjuFullSpace}{\hspace{\ccwd}} % 1 个全角空格（约等于 2 个半角空格）
+\captionsetup{font=tjuwuhao,labelsep=tjuFullSpace}
+% 表格内容：五号 + 中文宋体 + 英文 Times New Roman（跟随主字体）
+\AtBeginEnvironment{table}{\zihao{5}\rmfamily}
+\AtBeginEnvironment{tabular}{\zihao{5}\rmfamily}
+
+% -------------------- 公式编号（按章编号：2-1） --------------------
+% Tianjin University UG thesis templates typically number equations by chapter/section.
+% Use arabic section index to avoid Chinese numerals in equation numbers.
+\numberwithin{equation}{section}
+\renewcommand{\theequation}{\arabic{section}-\arabic{equation}}
+
+% -------------------- 图编号（按章编号：图x-y） --------------------
+\numberwithin{figure}{section}
+\renewcommand{\thefigure}{\arabic{section}-\arabic{figure}}
+
+% -------------------- 表编号（按章编号：表x-y） --------------------
+\numberwithin{table}{section}
+\renewcommand{\thetable}{\arabic{section}-\arabic{table}}
+
+% Remove hyperlink boxes/outlines (esp. ToC / ref numbers)
+\hypersetup{hidelinks}
+
+% Superscript numeric citations in text with square brackets: [1], [1–3]
+\bibpunct{[}{]}{,}{s}{}{ }
+\setcitestyle{super,comma,sort&compress}
+
+% -------------------- 页面设置（按示例风格） --------------------
+\geometry{left=2.5cm,right=2.5cm,top=2.5cm,bottom=2.5cm}
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+
+% -------------------- 标题/编号风格（第一章、1.1 形式） --------------------
+\ctexset{
+  section = {
+    name = {第,章},
+    number = \chinese{section},
+    format = \zihao{-3}\bfseries\centering,
+    aftername = \quad,
+    beforeskip = 18pt,
+    afterskip = 12pt
+  },
+  subsection = {
+    format = \zihao{4}\bfseries,
+    beforeskip = 12pt,
+    afterskip = 6pt
+  },
+  subsubsection = {
+    format = \zihao{-4}\bfseries,
+    beforeskip = 10pt,
+    afterskip = 4pt
+  }
+}
+
+% -------------------- 目录点线风格（接近示例） --------------------
+\renewcommand{\contentsname}{\textbf{目\quad 录}}
+\renewcommand{\cfttoctitlefont}{\hfill\zihao{-3}\bfseries\rmfamily}
+\renewcommand{\cftaftertoctitle}{\hfill}
+\renewcommand{\cftsecleader}{\cftdotfill{\cftdotsep}}
+\setlength{\cftbeforesecskip}{0.35em}
+\setlength{\cftbeforesubsecskip}{0.2em}
+\setlength{\cftbeforesubsubsecskip}{0.15em}
+
+% 目录条目字体跟随正文主字体（宋体/Times New Roman）
+\renewcommand{\cftsecfont}{\rmfamily}
+\renewcommand{\cftsecpagefont}{\rmfamily}
+\renewcommand{\cftsubsecfont}{\rmfamily}
+\renewcommand{\cftsubsecpagefont}{\rmfamily}
+\renewcommand{\cftsubsubsecfont}{\rmfamily}
+\renewcommand{\cftsubsubsecpagefont}{\rmfamily}
+
+% -------------------- 摘要/参考文献标题 --------------------
+\renewcommand{\abstractname}{摘\hspace{1em}要}
+\renewcommand{\refname}{参考文献}
+
+% -------------------- 正文页眉页脚（按示例：页眉 + 页码） --------------------
+% 页眉：天津大学 2026 届本科生毕业论文
+\newcommand{\tjuheader}{天津大学 2026 届本科生毕业论文}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\tjuheader}
+\fancyfoot[C]{\zihao{-5}\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+\renewcommand{\footrulewidth}{0pt}
+
+% -------------------- 表格字段样式 --------------------
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\blank}[1]{\underline{\hspace{#1}}}
+\renewcommand{\ULthickness}{0.9pt}
+\newcommand{\fillline}[2]{\uline{\makebox[#1][c]{#2}}}
+\mdfdefinestyle{tjuform}{
+  linecolor=black,
+  linewidth=0.4pt,
+  innertopmargin=10pt,
+  innerbottommargin=10pt,
+  innerleftmargin=12pt,
+  innerrightmargin=12pt,
+  skipabove=0pt,
+  skipbelow=0pt
+}
+
+\begin{document}
+
+% -------------------- 封面（与目录下 PDF 模板一致：艺术字 + 校徽 + 说明书标题 + 信息 + 日期） --------------------
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{2.2cm}
+  \includegraphics[width=0.42\textwidth]{picture/TJU.png}\par
+  \vspace{0.85cm}
+  {\zihao{-1}\bfseries 毕业设计（论文）说明书}\par
+  \vspace{2.1cm}
+  \includegraphics[width=0.48\textwidth]{picture/TJU_logo.png}\par
+\end{center}
+
+\vspace{1.5cm}
+\begin{center}
+\begin{tabular}{@{}c@{\hspace{2.6em}}c@{\hspace{1.0em}}l@{}}
+学 & 院 & \fillline{8.2cm}{智能与计算学部} \\
+专 & 业 & \fillline{8.2cm}{软件工程} \\
+年 & 级 & \fillline{8.2cm}{2022 级} \\
+姓 & 名 & \fillline{8.2cm}{陈博文} \\
+\multicolumn{2}{@{}l@{\hspace{1.0em}}}{指导教师} & \fillline{8.2cm}{陈东月} \\
+\end{tabular}
+\end{center}
+
+\vfill
+\begin{center}
+  {\zihao{4}\bfseries 2026 年 6 月 15 日}
+\end{center}
+\newpage
+
+% -------------------- 任务书封面（与《任务书-开题-论文-模板》一致） --------------------
+\thispagestyle{empty}
+\begin{center}
+  \vspace*{2.2cm}
+  \includegraphics[width=0.42\textwidth]{picture/TJU.png}\par
+  \vspace{1.15cm}
+  {\zihao{-1}\bfseries 毕业设计（论文）任务书}\par
+  \vspace{2.25cm}
+  {\zihao{3}题目：基于联邦原型学习的工业故障诊断方法研究}\par
+\end{center}
+
+\vspace{3.2cm}
+\begin{center}
+\begin{tabular}{@{}l@{\hspace{1.0em}}l@{}}
+学生姓名 & \fillline{8.2cm}{陈博文} \\
+学院名称 & \fillline{8.2cm}{智能与计算学部} \\
+\end{tabular}
+
+\vspace{0.2cm}
+\begin{tabular}{@{}c@{\hspace{2.6em}}c@{\hspace{1.0em}}l@{}}
+专 & 业 & \fillline{8.2cm}{软件工程} \\
+学 & 号 & \fillline{8.2cm}{3022244160} \\
+\multicolumn{2}{@{}l@{\hspace{1.0em}}}{指导教师} & \fillline{8.2cm}{陈东月} \\
+职 & 称 & \fillline{8.2cm}{} \\
+\end{tabular}
+\end{center}
+\newpage
+
+% -------------------- 任务书（版式化：表头字段 + 分条内容） --------------------
+\section*{毕业设计（论文）任务书}
+\thispagestyle{fancy}
+
+\noindent
+\begin{tabular}{L{3.2cm} L{11.5cm}}
+题目： & 基于联邦原型学习的工业故障诊断方法研究 \\
+学生姓名 & 陈博文 \\
+学院名称 & 智能与计算学部 \\
+专\quad 业 & 软件工程 \\
+学\quad 号 & 3022244160 \\
+指导教师 & 陈东月 \\
+职\quad 称 & \blank{4cm} \\
+\end{tabular}
+
+\vspace{0.8cm}
+
+\noindent\textbf{一、原始依据（包括设计或论文的工作基础、研究条件、应用环境、工作目的等。）}\par
+\vspace{0.4cm}
+\noindent\textbf{工作基础：}在工业4.0背景下，大型设备运维面临“隐私屏障”与“数据孤岛”的双重挑战。目前实验室已具备成熟的深度学习研发环境，掌握了联邦学习、图神经网络及原型学习的核心理论。前期通过对CWRU与PU等权威故障数据集的深入调研与预处理\cite{smith2015cwru,lessmeier2016paderborn}，验证了协同诊断的技术可行性，为本课题研究跨主体、异构环境下的隐私保护诊断机制奠定了坚实的理论与工程基础。\par
+\vspace{0.4cm}
+\noindent\textbf{研究条件：}硬件上配备了以NVIDIA RTX 4090为核心的高性能计算集群，能够满足大规模联邦仿真与复杂图模型训练的算力需求。软件上基于Python生态及PyTorch、PyG等主流框架，可实现FedGP-KAN架构的快速开发。数据方面，通过对公开数据集进行异构工况与Non-IID场景的科学模拟，为算法的鲁棒性验证提供了充足的实验保障。\par
+\vspace{0.4cm}
+\noindent\textbf{应用环境：}本研究主要应用于IIoT环境下的关键设备健康管理系统，特别适用于航空航天、轨道交通等对数据隐私高度敏感、且各站点设备传感器布设存在物理差异的协同运维场景。该方案旨在保障原始数据不出域的前提下，实现跨机构、跨型号资产的联合诊断与故障预警，具有明确的工业应用前景。\par
+\vspace{0.4cm}
+\noindent\textbf{工作目的：}设计并实现一种异构自适应的联邦图原型对比诊断框架（FedGP-KAN），旨在突破传感器配置不一导致的特征对齐难题。通过引入KAN聚合机制提升模型对非线性工业信号的拟合精度，最终构建一套兼顾隐私安全性、异构适配性与诊断准确性的联邦学习模型，并通过多维实验论证其在处理时空域偏移问题上的性能优势。\par
+
+\noindent\textbf{二、参考文献}\par
+\vspace{0.3cm}
+{\raggedright\zihao{5}
+\setlength{\parskip}{0pt}
+\noindent[1] Fang L, Shi J, Qu H, et al. Contrastive prototype guided federated learning for rotating machinery fault diagnosis under spatio-temporal domain shift[J]. Mechanical Systems and Signal Processing, 2025, 232: 112707.\par
+\noindent[2] Mao G, Li H, Xue L, et al. FedPM-SGN: A federated graph network for aviation equipment fault diagnosis by multi-sensor fusion in decentralized and heterogeneous setting[J]. Information Fusion, 2025, 117: 102876.\par
+\noindent[3] Lu H, Thelen A, Fink O, et al. Federated learning with uncertainty-based client clustering for fleet-wide fault diagnosis[J]. Mechanical Systems and Signal Processing, 2024, 210: 111068.\par
+\noindent[4] Mehta M, Chen S, Tang H, et al. A federated learning approach to mixed fault diagnosis in rotating machinery[J]. Journal of Manufacturing Systems, 2023, 68: 687--694.\par
+\noindent[5] Pei J, Liu W, Li J, et al. A Review of Federated Learning Methods in Heterogeneous Scenarios[J]. IEEE Transactions on Consumer Electronics, 2024, 70(3): 5983--6003.\par
+\noindent[6] Huang W, Ye M, Shi Z, et al. Federated Learning for Generalization, Robustness, Fairness: A Survey and Benchmark[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2024, 46(12): 9387--9407.\par
+\noindent[7] Yazdinejad A, Dehghantanha A, Karimipour H, et al. A Robust Privacy-Preserving Federated Learning Model Against Model Poisoning Attacks[J]. IEEE Transactions on Information Forensics and Security, 2024, 19: 6693--6707.\par
+\noindent[8] Huang W, Wang D, Ouyang X, et al. Multimodal federated learning: Concept, methods, applications and future directions[J]. Information Fusion, 2024, 112: 102576.\par
+\noindent[9] McMahan B, Moore E, Ramage D, et al. Communication-efficient learning of deep networks from decentralized data[C]//Proceedings of the 20th International Conference on Artificial Intelligence and Statistics. PMLR, 2017: 1273--1282.\par
+\noindent[10] Liu Z, Wang Y, Vaidya S, et al. KAN: Kolmogorov-Arnold networks[J]. arXiv preprint arXiv:2404.19756, 2024.\par
+\noindent[11] Smith W A, Randall R B. Rolling element bearing diagnostics using the Case Western Reserve University data: a benchmark study[J]. Mechanical Systems and Signal Processing, 2015, 64--65: 100--131.\par
+\noindent[12] Lessmeier C, Kimotho J K, Zimmer D, et al. Condition monitoring of bearing damage in electromechanical drive systems by using motor current signals of electric motors: A benchmark data set for data-driven classification[C]//PHM Society European Conference, 2016, 3(1).\par
+\noindent[13] Tan A Z, Yu H, Cui L, et al. Towards personalized federated learning[J]. IEEE Transactions on Neural Networks and Learning Systems, 2023, 34(12): 9587--9603.\par
+\noindent[14] Lei Y, Lin J, He Z, et al. A review on empirical mode decomposition in fault diagnosis of rotating machinery[J]. Mechanical Systems and Signal Processing, 2013, 35(1--2): 108--126.\par
+\noindent[15] Li T, Sahu A K, Zaheer M, et al. Federated optimization in heterogeneous networks[C]//Proceedings of Machine Learning and Systems, 2020, 2: 429--450.\par
+\noindent[16] Van der Maaten L, Hinton G. Visualizing data using t-SNE[J]. Journal of Machine Learning Research, 2008, 9(11).\par
+\noindent[17] Chen S, Meng Y, Tang H, et al. Robust deep learning-based diagnosis of mixed faults in rotating machinery[J]. IEEE/ASME Transactions on Mechatronics, 2020, 25(5): 2167--2176.\par
+\noindent[18] Zhang X, Zhang X, Liu J, et al. Graph features dynamic fusion learning driven by multi-head attention for large rotating machinery fault diagnosis with multi-sensor data[J]. Engineering Applications of Artificial Intelligence, 2023, 125: 106601.\par
+\noindent[19] Yang C, Zhou K, Liu J. SuperGraph: spatial-temporal graph-based feature extraction for rotating machinery diagnosis[J]. IEEE Transactions on Industrial Electronics, 2021, 69(4): 4167--4176.\par
+\noindent[20] Miao Z, Xia Y, Zhou F, et al. Fault diagnosis of wheeled robot based on prior knowledge and spatial-temporal difference graph convolutional network[J]. IEEE Transactions on Industrial Informatics, 2022.\par
+\noindent[21] Fan C, Chen R, Mo J, et al. Personalized federated learning for cross-building energy knowledge sharing: Cost-effective strategies and model architectures[J]. Applied Energy, 2024, 362: 123016.\par
+\noindent[22] Zhuang Y, Li Y, Song Y, et al. Personalized federated learning for fault diagnosis with mixture of experts[J]. Information Fusion, 2026, 125: 103439.\par
+}
+\vspace{0.5cm}
+
+\noindent\textbf{三、设计（研究）内容和要求（包括设计或研究内容、主要指标与技术参数，并根据课题性质对学生提出具体要求。）}\par
+\vspace{0.4cm}
+{\sloppy
+本课题旨在针对工业物联网环境下数据隐私受限与硬件配置异构的双重挑战，研究并实现一套异构自适应的联邦图原型对比诊断框架（FedGP-KAN）。首先，研究基于图神经网络的特征对齐机制，通过构建支持掩码屏蔽的拓扑建模方式，解决不同客户端因传感器通道不一致导致的特征空间不对齐问题，实现异构数据的统一表征。其次，探索基于KAN网络驱动的非线性联邦聚合算法，利用其卓越的函数逼近能力捕捉工业信号在跨主体协作过程中的深层非线性特征，以突破传统线性聚合策略在复杂演化规律建模上的局限。最后，建立基于图原型的联邦对比学习策略，通过在服务端共享类原型而非原始参数，实现在降低通信开销的同时，增强模型对跨工况、长周期任务的诊断鲁棒性。\par
+\vspace{0.4cm}
+本设计要求所构建的FedGP-KAN框架具备良好的隐私保护能力与架构适配性，能够有效处理Non-IID及异构传感器环境下的诊断任务。在实验验证方面，需利用CWRU、PU等国际公认的工业轴承数据集开展多维度仿真，通过与主流联邦学习算法的对比实验及核心组件的消融分析，论证所提方法在提升诊断精度、加速模型收敛以及克服时空域偏移等方面的性能优势。在成果呈现方面，要求论文结构严谨、逻辑清晰，能够系统地阐述研究背景、技术路线、算法实现及实验结论，学术术语使用准确，图表规范，确保符合本科毕业设计（论文）的撰写标准与质量要求。\par
+}\fussy
+
+\vspace{0.6cm}
+\noindent 指导教师（签字）\blank{3cm}\hfill 年\ \blank{0.8cm}月\ \blank{0.8cm}日\par
+\vspace{0.6cm}
+\noindent 审题小组组长（签字）\blank{3cm}\hfill 年\ \blank{0.8cm}月\ \blank{0.8cm}日\par
+\newpage
+
+% -------------------- 开题报告（表头与说明用语与《任务书-开题-论文-模板》一致） --------------------
+\section*{}
+\thispagestyle{empty}
+
+\begin{center}
+  {\zihao{3}\bfseries 天津大学本科生毕业设计（论文）开题报告}\par
+\end{center}
+\vspace{0.35cm}
+
+\renewcommand{\arraystretch}{1.6}
+\setlength{\tabcolsep}{10pt}
+\begin{center}
+\begin{tabular}{|>{\centering\arraybackslash}p{2.7cm}|>{\centering\arraybackslash}p{11.6cm}|}
+\hline
+课题名称 & 基于联邦原型学习的工业故障诊断方法研究 \\
+\hline
+\end{tabular}
+
+\vspace{0.25cm}
+\begin{tabular}{|>{\centering\arraybackslash}p{2.7cm}|>{\centering\arraybackslash}p{4.2cm}|>{\centering\arraybackslash}p{2.7cm}|>{\centering\arraybackslash}p{4.2cm}|}
+\hline
+学院名称 & 智能与计算学部 & 专业名称 & 软件工程 \\
+\hline
+学生姓名 & 陈博文 & 指导教师 & 陈东月 \\
+\hline
+\end{tabular}
+\end{center}
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{6pt}
+
+\vspace{0.35cm}
+\begin{mdframed}[style=tjuform]
+（内容包括：课题的来源及意义，目前出现的一些方法，本课题的研究目标、研究内容、研究方法、研究手段和进度安排，实验方案的可行性分析和已具备的实验条件以及主要参考文献等。）\par
+\vspace{0.6cm}
+
+\noindent\textbf{一、课题的来源及意义}\par
+随着工业4.0的深入发展，风电主轴、航空发动机等大型设备的健康监测模式正由单机诊断向集群化、跨主体的协同运维转变。实际工业物联网环境下，不同运营主体积累了海量设备原始振动数据，蕴含丰富的故障演化规律。然而，受限于商业机密保护及数据保护条例（General Data Protection Regulation, GDPR）约束，各主体之间难以直接共享与汇总原始数据，导致“数据孤岛”现象。联邦学习（Federated Learning, FL）提供了“数据不动模型动”的隐私保护框架，但在处理高耦合、时空相关的复杂工业信号时，如何在不泄露隐私的前提下实现有效的多方特征融合仍是关键问题。\par
+\vspace{0.4cm}
+与此同时，硬件异构性进一步增加了诊断难度：不同设备的服役环境、型号规格与成本预算差异，使客户端传感器布设在通道数、安装位置等方面存在显著不同，导致特征空间不对齐，传统要求模型架构严格对齐的联邦范式难以直接适用。此外，大型设备的长周期运行还面临空间域偏移与时间域漂移的双重挑战。本课题旨在研究时空异构下的对齐机制，提升模型在变工况、长周期任务中的鲁棒性。\par
+\vspace{0.4cm}
+本研究拟引入图神经网络（Graph Neural Network, GNN）与掩码机制缓解特征异构，并探索利用Kolmogorov--Arnold Network（KAN）增强联邦聚合过程中的非线性拟合能力。方法层面仅需传输经过校准的类原型，可在规避模型逆向风险的同时降低通信压力，为航空、轨道交通等拥有大量异构资产的行业协同运维与故障预警提供支撑。\par
+
+\vspace{0.8cm}
+\noindent\textbf{二、国内外发展状况}\par
+传统联邦学习（如FedAvg）在工业Non-IID数据下常因权重偏移导致收敛困难。针对跨工况负迁移与硬件差异，已有工作引入领域泛化、混合专家等策略，但在“传感器布设完全异构（如通道数不等）导致特征空间不对齐”时，仍存在架构适配性不足。\par
+\vspace{0.4cm}
+原型学习通过共享类表征中心而非模型参数，为异构客户端知识交互提供新路径（如FedProto、FedTGP等）\cite{tan2022fedproto}。在多模态联邦学习领域，研究强调跨模态一致性映射的重要性。但局部原型在强噪声与设备老化下易产生表征漂移。\par
+\vspace{0.4cm}
+针对传感器间高耦合，图建模被广泛用于提取时空特征；然而服务端聚合多沿用线性加权，难以刻画工业信号的非线性演化规律。KAN网络通过可学习样条激活函数提升复杂函数逼近能力，为改进联邦非线性聚合提供了技术支撑。\par
+\vspace{0.4cm}
+综上，现有异构FL研究仍面临：缺乏应对“传感器动态缺失”导致物理不对齐的有效映射机制；传统线性聚合难以处理跨时空域的非线性特征偏移。因此，本课题拟结合图卷积的拓扑表征能力与KAN的非线性拟合能力，构建FedGP-KAN框架，实现复杂工业场景下高鲁棒性的协同诊断。\par
+
+\vspace{0.8cm}
+\noindent\textbf{三、研究目标、研究内容与研究方法}\par
+本课题研究目标是面向工业物联网中传感器配置异构、数据隐私受限与跨域偏移问题，建立异构自适应的联邦图原型对比诊断框架（FedGP-KAN），实现：\par
+\noindent（1）突破局部传感器通道不一致导致的特征对齐难题，实现异构数据统一表征；\par
+\noindent（2）利用图原型机制与对比学习，在不共享原始数据前提下提升跨主体、跨工况识别精度；\par
+\noindent（3）引入KAN非线性聚合机制，增强全局模型的非线性拟合能力与泛化性能。\par
+\vspace{0.4cm}
+研究内容从特征提取、隐私聚合与非线性增强三层面展开：\par
+\noindent（1）基于图神经网络的异构特征空间对齐：利用GCN对多通道振动信号进行拓扑建模，通过掩码屏蔽与特征映射实现统一维度图表征；\par
+\noindent（2）基于图原型的联邦对比学习：在服务端聚合各客户端类原型，引入对比损失拉大类间距离、缩小跨设备分布差异；\par
+\noindent（3）基于KAN的非线性联邦聚合：利用可学习非线性激活函数捕捉深层非线性特征，提升变工况鲁棒性。\par
+\vspace{0.4cm}
+{\sloppy
+研究方法与技术路线采用“理论建模+仿真分析+实验验证”：方案设计（图特征映射层+原型对比策略）、对比实验（CWRU、PU等数据集构造异构场景，与FedAvg/FedProto对比）、消融分析（GCN层/对比损失/KAN聚合模块）。\par
+}\fussy
+
+\vspace{0.8cm}
+\noindent\textbf{四、进度安排}\par
+\noindent 2026.01.25前：明确研究技术路线，确定“全集定义，按需激活”的图构建方案，完成开题报告撰写与论证。\par
+\noindent 2026.01.26—2026.03.15：完成CWRU与PU数据集预处理，实现CWT/STFT转换，构建传感器缺失与标签偏斜的Non-IID场景；\allowbreak 基于PyTorch Geometric构建掩码GCN，实现异构特征映射；\allowbreak 在服务端引入KAN聚合模块并实现原型聚合函数。\par
+\noindent 2026.03.16—2026.04.10：实现全局-本地对比损失，优化超参数；\allowbreak 整理初步实验数据（如t-SNE聚类分布图），完成中期检查并参加答辩。\par
+\noindent 2026.04.11—2026.05.10：与FedAvg、FedProto等对比实验，\allowbreak 验证双重时空域偏移下的泛化性能；完成毕业论文撰写。\par
+\noindent 2026.05.11—2026.06.07：评阅、修改与最终答辩。\par
+
+\vspace{0.8cm}
+\noindent\textbf{五、研究或实验方案的可行性分析}\par
+本课题提出的FedGP-KAN异构自适应联邦诊断方案具备可行性：理论上，联邦原型学习能够解耦客户端架构、缓解硬件异构带来的对齐难题；KAN的非线性拟合能力为联邦聚合提供支撑。工程上依托Python生态与PyTorch/PyG等成熟开源库，便于快速迭代；硬件资源具备NVIDIA RTX 4090（24GB显存）与64GB内存，可满足图神经网络训练与多客户端仿真需求；同时仅传输轻量化原型而非全量参数，降低通信与存储压力。数据层面选用CWRU与PU等基准数据集并通过掩码模拟异构场景，为实验验证提供保障。\par
+
+\vspace{0.8cm}
+\noindent\textbf{六、参考文献}\par
+\noindent 主要参考文献同任务书“二、参考文献”。\par
+\end{mdframed}
+
+\vspace{0.8cm}
+\noindent 选题是否合适：\quad 是\(\square\)\quad 否\(\square\)\par
+\noindent 课题能否实现：\quad 能\(\square\)\quad 不能\(\square\)\par
+\vspace{0.4cm}
+\noindent 指导教师（签字）\blank{3cm}\hfill 年\ \blank{0.8cm}月\ \blank{0.8cm}日\par
+\vspace{0.6cm}
+\noindent 选题是否合适：\quad 是\(\square\)\quad 否\(\square\)\par
+\noindent 课题能否实现：\quad 能\(\square\)\quad 不能\(\square\)\par
+\vspace{0.4cm}
+\noindent 审题小组组长（签字）\blank{3cm}\hfill 年\ \blank{0.8cm}月\ \blank{0.8cm}日\par
+\newpage
+
+% -------------------- 中文摘要（与正文同字号/段落；不用 abstract 环境，避免 \small 与 quotation） --------------------
+\begin{center}
+  {\zihao{-2}\bfseries\abstractname}
+\end{center}
+\begingroup
+\zihao{-4}\mdseries
+\setlength{\baselineskip}{20pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+
+工业关键装备的健康监测数据通常分散在不同厂站与主体，受隐私合规与数据主权约束难以集中训练；同时，多源过程信号呈现多模态互补特征，而现场传感器可用性差异又导致客户端之间模态集合不一致乃至模态缺失，叠加非独立同分布（Non-IID）划分后，经典联邦平均等方法易出现收敛不稳与诊断性能退化。
+
+本文提出动量驱动多模态联邦学习框架 MoMu-FL（Momentum-driven Multimodal Federated Learning），面向“Non-IID + 模态缺失”的复合异构工业故障诊断。方法在结构上采用“服务器端全局共享多模态主干 + 客户端私有个性化分类头（p-head）”的解耦：服务器聚合共享主干以学习跨客户端通用表征，客户端仅在本地更新 p-head 以适配其可见模态集合；在训练目标上引入联合损失 $L=L_g+\lambda_u L_u+\lambda_{ut} L_{ut}$，其中 $L_g$ 为全局融合监督，$L_u$ 与 $L_{ut}$ 由模态级不确定性头与 UT 温度缩放机制驱动，用于抑制弱信息/缺失条件下的过度自信；在联邦优化上使用服务器端 FedAvgM 动量聚合平滑轮间更新。训练与推理阶段均仅基于可见模态计算损失，并在可见集合上对 p-head logits 进行均值融合。
+
+实验在 Multiphase CVA 数据集上构造 Dirichlet 等 Non-IID 划分，并设置模态缺失概率 $p\in\{0.35,0.70\}$ 以评估复合异构条件下的性能。结果表明，MoMu-FL 在全部评测场景中取得更高联邦测试加权平均准确率；尤其在强标签偏斜且 $p=0.70$ 时准确率达 $0.948$，较 FedAvg（$0.424$）与 FedAvgM（$0.732$）分别提升约 $123.6\%$ 与 $29.5\%$，验证了所提框架在隐私约束下开展多模态工业故障协同诊断的有效性与鲁棒性。
+\par
+\endgroup
+\vspace{\baselineskip}
+\begingroup
+\setlength{\parindent}{0pt}
+\noindent{\zihao{4}\bfseries\selectfont \tjuSyntheticBold{关键词：}}\hspace{1em}{\zihao{-4}\mdseries 联邦学习，工业故障诊断，多模态学习，模态缺失，非独立同分布}\par
+\endgroup
+\newpage
+
+% -------------------- 英文摘要（与正文一致的段首缩进与段间距） --------------------
+\begin{center}
+  {\zihao{-2}\bfseries\rmfamily ABSTRACT}
+\end{center}
+\begingroup
+\zihao{-4}\rmfamily\mdseries
+\setlength{\baselineskip}{20pt}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+
+Health monitoring data for industrial critical equipment are distributed across sites and are subject to privacy compliance and data sovereignty constraints, making centralized training difficult. Although process signals are inherently multimodal and complementary, heterogeneous sensor availability yields inconsistent modality sets and dynamic modality missing across clients; together with statistical non-independent and identically distributed (Non-IID) partitions, conventional federated averaging often leads to convergence instability and degraded diagnostic performance.
+
+This thesis proposes MoMu-FL (Momentum-driven Multimodal Federated Learning) for Non-IID multimodal federated fault diagnosis under modality missing. The framework decouples a globally shared multimodal backbone at the server and a personalized head (p-head) kept locally at each client: the server aggregates the shared backbone to learn cross-client general representations, while each client updates its p-head locally to adapt to its visible modality set. The model is trained with a joint loss $L=L_g+\lambda_u L_u+\lambda_{ut} L_{ut}$, where $L_g$ provides global fusion supervision and $L_u$ / $L_{ut}$ are driven by modality-wise uncertainty heads and UT temperature scaling to suppress over-confidence under weak-information or missing modalities. FedAvgM server-side momentum aggregation is used to smooth round-to-round updates. During training and inference, only visible modalities are used, and the p-head logits are fused by mean over the visible set.
+
+Experiments are conducted on the Multiphase CVA benchmark. The federated settings are constructed with Dirichlet-based Non-IID splits and modality dropout probability $p\in\{0.35,0.70\}$, and performance is reported as federated test weighted average accuracy. The results show that MoMu-FL achieves higher federated test weighted average accuracy across all evaluation scenarios; in particular, under strong label skew with $p=0.70$, it reaches $0.948$, outperforming FedAvg ($0.424$) and FedAvgM ($0.732$) by about $123.6\%$ and $29.5\%$, respectively, validating the effectiveness and robustness of the proposed framework for privacy-preserving multimodal industrial fault diagnosis.
+\par
+\endgroup
+\vspace{\baselineskip}
+\begingroup
+\setlength{\parindent}{0pt}
+\rmfamily\mdseries
+\noindent{\zihao{4}\bfseries KEY WORDS:}\hspace{1em}{\zihao{-4}\mdseries Federated Learning; Industrial Fault Diagnosis; Multimodal Learning; Modality Missing; Non-IID Data}\par
+\endgroup
+\newpage
+
+% -------------------- 目录 --------------------
+\setcounter{tocdepth}{2}
+\tableofcontents
+\setcounter{tocdepth}{3}
+\newpage
+
+% -------------------- 正文（保留结构与编号风格，不保留具体内容） --------------------
+\section{前言}
+\setlength{\parindent}{2em}
+\subsection{研究背景及意义}
+随着能源、化工、高端装备制造等关键工业领域向大型化、连续化、智能化方向快速发展，核心机组与关键装备的运行健康状态直接关系到生产安全、运维成本、产品质量乃至人员安全。在实际工业场景中，装备早期故障往往具有幅值微弱、特征隐蔽、易被强噪声与非平稳工况波动掩盖的特点，传统诊断方式多依赖专家经验设定的单一信号阈值机制。这类基于统计幅值的被动报警模式在早期故障诊断中存在明显的信息掩蔽效应：故障特征分量极其微弱，常常深埋在环境噪声、工况波动与结构振动干扰中，幅值不足以触发预设阈值，从而导致漏报、误报频发。
+
+值得注意的是，单纯依靠提高采样频率或延长采样时间实现的单信号数据累积，只能增加时间维度冗余，无法消除单一物理量在信息表征上的固有盲区。即便样本量充足，单一源信号仍难以在强干扰环境下有效分离故障特征与正常工况波动。因此，面向复杂工业场景的智能诊断正从单一信号监测转向多源、多模态协同感知，利用压力、流量、液位、温度、电流、振动等不同物理通道的互补特性，从多维度联合捕捉早期故障的微弱特征，提升诊断的灵敏度与可靠性。
+
+在工程实践中，故障诊断不仅包含 “是否发生故障” 的判别，还覆盖故障类型识别、故障部位定位、严重程度评估以及剩余使用寿命预测等多层次任务。大型工业装备通常处于连续生产链的关键环节，非计划停机将造成巨大的直接经济损失与间接生产损失；同时，早期故障若不能及时识别，极易逐步演化成结构性损伤甚至连锁事故。因此，构建高精度、强鲁棒、可部署的智能故障诊断模型，是实现设备预测性维护、智能化运维与安全生产的核心技术支撑。
+
+然而，工业数据在真实生产组织形态下天然呈现多主体、跨厂区、分散存储的格局。不同厂站、产线、设备供应商与运维主体之间，受到数据隐私法规、数据主权、商业机密、传输带宽与通信成本等多重约束，普遍无法将原始数据集中汇聚并进行统一训练，形成严重的 “数据孤岛” 现象。联邦学习（Federated Learning, FL）以 “数据不出域、模型来协同” 为核心思路，使多方在不共享原始数据的前提下完成联合建模，为工业故障诊断的跨场景、跨主体协同提供了可落地的技术路径。
+
+与此同时，工业现场的实际采集条件进一步加剧了任务难度：一方面，多源传感器信号存在噪声干扰、采样率不一致、工况波动剧烈等问题；另一方面，高质量故障样本稀缺，故障标签通常依赖停机检修结果或专家经验，具有滞后性与不确定性。这些因素共同导致不同客户端之间数据分布差异显著，即呈现非独立同分布（Non-IID）特性，使得传统联邦学习算法出现收敛不稳、泛化性能退化等问题。此外，传感器损坏、通信受限、部署差异等因素还会导致客户端模态集合不一致与模态随机缺失，进一步破坏多模态融合的稳定性。
+
+综上所述，面向隐私合规约束、统计异构环境与模态不完备场景的联邦多模态工业故障诊断方法，兼具重要的理论研究价值与工程应用价值，是实现工业智能运维落地的关键课题。
+
+\subsection{国内外研究现状}
+从技术演进的维度看，早期工业故障诊断以信号处理与机理分析为主，主要通过时域或频域特征及经验阈值实现故障识别；随后，支持向量机等统计学习方法引入人工特征，提升了诊断自动化程度。近年来，深度学习推动诊断逻辑从“特征工程”向“表示学习”演进，显著增强了模型对复杂模式的表达能力\cite{jan2019faultsurvey,zhang2020deepfd}。然而，表示学习的高性能高度依赖于海量且多样化的数据，这与工业现场数据侧的隐私约束产生了深刻矛盾。
+
+在此背景下，隐私保护与数据协同需求催生了联邦学习（Federated Learning）的发展\cite{mcmahan2017fedavg,kairouz2021advances}。通过本地训练与参数聚合，联邦学习实现了“数据不出域”的跨主体建模，为破解工业“数据孤岛”提供了可行路径。与此同时，多模态学习在表征融合与互补信息利用方面的进展，也为全面刻画复杂设备状态提供了技术基础\cite{baltrusaitis2019multimodal,ngiam2011multimodal}。但在联邦范式下同时处理跨客户端异构、多模态融合与模态缺失，仍需面向工程约束进行系统性方法设计。
+
+尽管联邦学习展现出巨大潜力，但在工业诊断任务中仍面临严峻挑战。首先，面对显著的统计异构（$Non-IID$），经典算法如 $FedAvg$ 易出现收敛不稳定与全局模型偏置\cite{mcmahan2017fedavg,hsu2019measuring}。其次，现有多模态联邦研究往往假设客户端拥有一致的模态集合，难以覆盖实际现场常见的传感器故障或带宽约束导致的模态缺失\cite{raja2020multimodalmissing}。因此，如何在隐私约束下获得稳定的全局泛化，并在模态不一致普遍存在时保持推理阶段的可靠性，已成为当前研究的焦点。
+
+针对联邦优化层面的异构挑战，现有研究多围绕 $FedAvg$ 的优化策略展开。目前已提出自适应动量聚合、控制变量校正以及动态正则化等机制，旨在抑制客户端漂移并提升收敛稳定性\cite{reddi2020fedopt,karimireddy2020scaffold,acar2021feddyn}。例如，$FedAvgM$ 通过动量平滑缓解震荡，$FedProx$ 则利用近端正则项约束本地模型偏离；此外，FedNova 从目标不一致角度对更新进行归一化以缓解本地步数差异带来的偏移\cite{wang2020fednova}。然而，这类方法侧重于底层优化一致性，通常未显式触及多模态数据下的特征空间对齐，亦无法解决由于物理通道缺失引入的系统性表征偏置。
+
+在多模态适配与鲁棒性增强方面，个性化联邦学习（$PFL$）为适配客户端差异提供了重要路径。其中，“共享表征 + 本地头”的解耦结构被广泛采用，并在局部个性化、局部—全局表征分解以及元学习式个性化等方向形成了代表性范式\cite{arivazhagan2019fedper,collins2021fedrep,liang2020lgfedavg,li2021ditto,fallah2020personalized}；同时也可结合对比学习增强表征一致性\cite{li2021moon}。针对模态缺失场景，虽然集中式学习已有补全或鲁棒融合等思路，但在联邦条件下如何在不共享原始数据的前提下实现跨模态知识迁移，仍缺少统一且可部署的解决方案。这正是本文拟通过 $MoMu-FL$ 框架解决的核心问题。
+
+\subsection{本课题研究内容}
+围绕“基于联邦学习的工业故障诊断方法研究”这一主题，本文针对工业现场的统计异构、多模态耦合及模态动态缺失三类核心瓶颈，构建了动量驱动的多模态联邦学习框架 $MoMu\text{-}FL$。具体研究内容从以下三个维度展开：
+\begin{itemize}
+  \item \textbf{针对 Non-IID 环境下的联邦优化稳定性研究。} 针对前文所述的由于统计异构导致的全局模型收敛震荡问题，研究稳健的服务器端聚合策略。通过引入一阶动量累积机制对客户端的伪更新进行时间平滑，旨在抑制 Non-IID 及部分参与带来的高频噪声，从而在保障隐私的前提下提升全局模型的收敛效率与跨场景泛化能力。
+  \item \textbf{面向复杂工况的多模态特征融合建模研究。} 针对单一物理量在早期诊断中的信息掩蔽效应，构建基于物理语义划分的多模态编码与融合主干。通过设计分模态编码器提取压力、电流、振动等不同维度的互补特征，旨在利用多源信息的时空关联解耦复杂的故障机理，提升模型对早期微弱异常信号的判别精度。
+  \item \textbf{面向推理阶段模态缺失的鲁棒诊断机制研究。} 针对工程实践中传感器可用性不一导致的模态缺失挑战，研究具备鲁棒性的训练与推理策略。通过引入不确定性感知的温度缩放损失对弱信息模态进行自适应校准，并结合客户端个性化分类头（$p\text{-}head$）实现对不同可见模态组合的本地适配，确保模型在模态集合不完备的情况下依然保持推理的一致性与可靠性。
+\end{itemize}
+
+\subsection{全文结构}
+\indent 本文后续内容共分为五章，具体安排如下：
+\begin{itemize}
+  \item \textbf{第二章\quad 相关理论与技术基础：} 介绍支撑本文研究的核心理论，包括联邦学习基本范式、非独立同分布建模方法（Dirichlet 划分、EMD 度量）、服务器端动量聚合原理、多模态表征学习、不确定性校准与温度缩放、个性化联邦学习架构等，为后续方法设计提供统一符号体系与理论支撑。
+  \item \textbf{第三章\quad 方法设计：} 这是本文的核心章节，针对前文识别的“更新震荡”与“模态缺失”痛点，给出 $MoMu\text{-}FL$ 的总体设计。本章将详细描述全局主干网络与个性化分类头（$p\text{-}head$）的解耦架构，阐述不确定性温度缩放损失的具体实现，并给出服务器端动量聚合的执行流程。
+  \item \textbf{第四章\quad 实验与结果：} 以工业多相流故障诊断基准数据集 Multiphase CVA 为实验载体，构建标签偏斜、强标签偏斜、病理式划分、数量偏斜、数量 - 标签联合偏斜等多类 Non-IID 场景，并叠加不同强度模态缺失。与 FedAvg、FedAvgM、FedProx 等基线方法对比，结合消融实验、收敛曲线、敏感性分析验证 MoMu-FL 的有效性、鲁棒性与模块必要性。
+  \item \textbf{第五章\quad 总结与展望：} 归纳全文研究成果，总结 $MoMu\text{-}FL$ 在应对工业联邦场景复合异构挑战时的技术优势，并针对更复杂的问题性缺失及系统动态性提出后续研究方向。
+\end{itemize}
+
+\clearpage
+\section{相关理论与技术基础}
+\subsection{概述}
+本章旨在为后续联邦多模态诊断研究提供统一的符号体系与理论支撑。在工业物联网（Industrial Internet of Things, IIoT）环境下，构建稳健的诊断模型不仅面临物理层面的数据孤岛与隐私合规约束，也需要应对跨客户端的统计异构（Non-IID）与多源传感模态缺失等现实问题\cite{kairouz2021advances,wang2021flsurvey}。本章将重点阐述联邦学习的基本优化范式与统计异构建模方法，并介绍多模态表征学习与不确定性感知的基础理论；同时，面向实际部署常见的安全聚合与差分隐私需求，简要强调其在工业协同建模中的工程意义\cite{bonawitz2017secureagg,geyer2017dpfl}，为后续方法设计提供逻辑起点。
+
+\subsection{联邦学习基础与统计异构建模}
+\subsubsection{联邦学习基本范式与全局优化目标}
+在联邦学习框架中，设客户端集合为 $\mathcal{K}=\{1,\cdots,K\}$，客户端 $k$ 持有本地数据集 $\mathcal{D}_k$，样本数为 $n_k$。联邦优化的全局目标是学习模型参数 $w$，使所有参与方的加权经验风险最小化：
+\begin{equation}\label{eq:fl_objective}
+\min_{w}F(w)=\sum_{k=1}^{K}\frac{n_k}{\sum_{j=1}^{K}n_j}F_k(w),
+\end{equation}
+其中 $F_k(w)$ 表示第 $k$ 个客户端的本地损失函数。该“数据不动模型动”的范式与工业场景中的隐私合规及数据主权要求相契合\cite{mcmahan2017fedavg,kairouz2021advances}。
+
+\subsubsection{统计异构（Non-IID）的数学建模}
+为系统性评估算法在不同异构强度下的性能，本文采用以下两类常用工具对 Non-IID 进行建模与度量：
+\par
+\textbf{（1）Dirichlet 标签偏斜建模。}
+通过 Dirichlet 分布刻画客户端间的标签偏斜（Label Skew），调节浓度参数 $\alpha$ 可连续控制异构强度：$\alpha$ 越小，客户端间类别差异越显著\cite{zhao2018fednonid,hsu2019measuring}。
+\par
+\textbf{（2）推土机距离（Earth Mover's Distance, EMD）度量。}
+为定量评估客户端间的分布偏移程度，可采用 EMD 指标衡量概率分布差异。记客户端 $k$ 的类别分布为 $P_k$，全局分布为 $P$，则可用 $L_1$ 形式的运输距离近似刻画偏移强度：
+\begin{equation}\label{eq:emd_ot}
+\mathrm{EMD}(P_k,P)=\frac{1}{2}\sum_{j}\left|P_{k,j}-P_{j}\right|,
+\end{equation}
+其中 $P_{k,j}$ 表示客户端 $k$ 在类别 $j$ 上的概率质量。该指标将抽象的“工况差异”转化为可比较的“分布偏移”，为后续稳定性评估提供量化维度\cite{rubner2000emd}。
+
+\subsubsection{联邦优化与服务器端动量聚合}
+在强 Non-IID 条件下，客户端本地更新方向可能差异较大，直接聚合会导致全局模型收敛震荡。服务器端动量（Federated Momentum）通过引入一阶动量缓存对轮间更新进行平滑处理，其更新形式为
+\begin{equation}\label{eq:fedavgm}
+v_t=\beta v_{t-1}+\Delta_t,\qquad
+w_{t+1}=w_t-\eta_g v_t,
+\end{equation}
+其中 $\beta$ 为动量系数，$\eta_g$ 为服务器端学习率（步长），$\Delta_t$ 表示本轮聚合得到的更新量。该机制可在一定程度上抑制由客户端差异与随机参与带来的高频噪声，从而提升联邦训练的稳定性\cite{reddi2020fedopt}。除动量聚合外，控制变量校正（SCAFFOLD）、更新归一化（FedNova）与动态正则化（FedDyn）等思路也常用于缓解客户端漂移与目标不一致问题\cite{karimireddy2020scaffold,wang2020fednova,acar2021feddyn}。
+
+\subsection{多模态表征与不确定性感知基础}
+\subsubsection{多模态联合表征学习}
+多模态表征学习旨在从不同物理通道（如压力、振动、电流等）中提取互补信息，并映射到统一语义空间以支持诊断决策。设第 $m$ 个模态的表征为 $h_m$，常用的联合表征形式为
+\begin{equation}\label{eq:joint_repr_ch2}
+h=f(h_1,h_2,\cdots,h_M),
+\end{equation}
+其中 $f(\cdot)$ 为融合函数（如拼接、加权或注意力融合等）。该范式为后续讨论模态缺失与跨模态信息互补提供统一表述\cite{baltrusaitis2019multimodal,ngiam2011multimodal}。在实际工业场景中，由于传感器故障或布设差异导致的模态缺失普遍存在，如何在缺失条件下实现稳健融合与可靠决策是多模态学习的重要问题之一\cite{raja2020multimodalmissing}。
+
+\subsubsection{交叉熵损失（Cross-Entropy, CE）}
+分类任务中常以交叉熵损失衡量预测分布与真实标签之间的差异。设模型对单个样本输出 logits 为 $z\in\mathbb{R}^{C}$，经 Softmax 得到类别概率
+\begin{equation}\label{eq:softmax_ce}
+p_i=\frac{\exp(z_i)}{\sum_{j=1}^{C}\exp(z_j)}.
+\end{equation}
+若真实标签为 $y\in\{1,\dots,C\}$，则交叉熵损失为
+\begin{equation}\label{eq:ce_loss}
+\mathcal{L}_{\mathrm{CE}}(z,y)=-\log p_{y}.
+\end{equation}
+在实现中，交叉熵通常直接作用于 logits（内部完成 Softmax 与对数运算），并对 batch 内样本取平均。
+
+\subsubsection{温度缩放与不确定性校准}
+在弱信息、高噪声或模态缺失条件下，神经网络常出现 \textbf{过度自信（Over-confident）} 问题，导致错误预测却输出高置信度。温度缩放（Temperature Scaling）是一种轻量级、有效的概率校准方法，对模型输出 logits 进行平滑：
+\begin{equation}\label{eq:temp_scaling}
+\hat{q}_i=\frac{\exp(z_i/\sigma)}{\sum_{j}\exp(z_j/\sigma)},
+\end{equation}
+其中 $\sigma>0$ 为温度参数。当信息质量较差时，增大 $\sigma$ 可拉平概率分布，降低模型对弱模态的依赖，提升决策可靠性。
+
+在本文中，温度缩放与不确定性感知结合，用于抑制弱模态与缺失引入的扰动，使模型在输入不完备时依然保持稳定输出。
+
+\subsubsection{UT 损失（不确定性感知温度缩放损失）}
+为同时刻画模态级预测能力与不确定性信息，MoMu-FL 引入 UT（Uncertainty-aware Temperature-scaled）损失。对第 $m$ 个模态的 logits 记为 $z_m\in\mathbb{R}^{C}$，其对应的不确定性尺度（温度）为 $\sigma_m>0$。则温度缩放后的概率为
+\begin{equation}\label{eq:ut_scaled_prob}
+\hat{q}_{m,i}=\frac{\exp(z_{m,i}/\sigma_m)}{\sum_{j=1}^{C}\exp(z_{m,j}/\sigma_m)}.
+\end{equation}
+给定真实标签 $y$，单模态 UT 损失定义为交叉熵
+\begin{equation}\label{eq:ut_loss_single}
+\mathcal{L}_{UT,m}=-\log \hat{q}_{m,y}.
+\end{equation}
+在多模态与模态缺失场景下，仅对可见模态集合 $\mathcal{M}_k$ 计算并取均值：
+\begin{equation}\label{eq:ut_loss_multi}
+\mathcal{L}_{UT}=\frac{1}{|\mathcal{M}_k|}\sum_{m\in\mathcal{M}_k}\mathcal{L}_{UT,m}.
+\end{equation}
+当信息质量较差时，较大的 $\sigma_m$ 会使分布更平滑，从而抑制过度自信并提升决策鲁棒性。
+
+\subsubsection{个性化联邦学习（PFL）}
+当客户端在数据分布、输入模态、工况条件上差异显著时，单一全局模型难以同时适配所有客户端。个性化联邦学习（Personalized Federated Learning, PFL）提出 “全局共享表征 + 本地个性化头” 的解耦架构：
+\begin{itemize}
+  \item 底层特征提取网络（主干）全局共享，学习跨客户端通用故障模式；
+  \item 顶层分类头（Head）本地化训练，不参与服务器聚合，适配本地分布与模态差异。
+\end{itemize}
+这一架构完美适配工业场景中模态缺失、传感器配置不一致、工况偏移等问题，成为 MoMu-FL 中个性化分类头（p-head）的设计依据。
+
+\subsection{本章小结}
+本章围绕后续方法设计所需的理论基础，介绍了联邦学习的基本范式与全局优化目标，给出了 Non-IID 异构强度的典型建模与度量方式（Dirichlet 划分与 EMD 指标），并概述了服务器端动量聚合用于缓解收敛震荡的基本思想；同时回顾了多模态联合表征学习、不确定性感知的温度缩放校准方法，以及个性化联邦学习的“共享表征 + 本地适配”范式。上述内容为下一章方法设计中的问题形式化与关键机制提供背景支撑。
+
+\clearpage
+\section{方法设计}
+\subsection{引言}
+\setlength{\parindent}{2em}
+本章给出 MoMu-FL 框架的整体设计与实现流程，重点面向工业故障诊断中 “数据不出域” 的联邦部署约束以及多源传感数据的多模态特性。在联邦学习设置下，各客户端数据分布往往存在显著差异（Non-IID），同时工业现场还普遍存在传感器故障、带宽约束等导致的模态不一致与动态缺失问题。上述因素叠加会使训练过程更易出现震荡、融合表征更易产生偏置，并进一步影响推理阶段的稳定性与可靠性。
+
+为缓解上述挑战，MoMu-FL 从三个层面进行协同设计。首先，在模型结构上采用 “服务器端全局共享主干 + 客户端私有个性化分类头（p-head）” 的解耦：服务器端维护并聚合全局多模态主干（7 个模态编码器、7 个模态不确定性头以及融合模块 + g-head），用于学习跨客户端的通用表征；客户端维护私有 p-head（由 7 个模态对应的分类头组成），用于适配本地模态组合与分布差异。
+
+其次，在训练目标上引入联合损失 $L=L_g+\lambda_u L_u+\lambda_{ut} L_{ut}$：其中 $L_g$ 通过 g-head 提供主任务监督，$L_u$ 对模态不确定性头提供辅助监督，$L_{ut}$ 对 p-head 输出进行不确定性感知的温度缩放交叉熵约束，从而提升弱模态 / 缺失条件下的鲁棒性。最后，在联邦优化上采用服务器端动量聚合（FedAvgM）平滑轮间更新方向，提升 Non-IID 条件下的收敛稳定性。为清晰阐述方法细节，下文先对问题与符号进行统一定义，再介绍总体方案，最后给出完整实现流程。
+\subsection{问题定义与符号}
+为准确描述联邦场景下的多模态故障诊断任务，本节依次对学习框架、多模态输入、模型参数、模型输出与优化目标进行形式化定义。
+
+首先定义联邦学习设置。设客户端集合为 $\mathcal{K}=\{1,\cdots,K\}$，客户端 $k$ 持有本地数据集 $\mathcal{D}_k$，样本数量为 $n_k$。第 $t$ 轮通信开始时服务器持有全局模型参数 $w_t$，并从 $\mathcal{K}$ 中采样子集 $\mathcal{S}_t$ 参与训练。客户端在本地进行若干步优化后上传更新量，服务器端对各客户端更新进行聚合并得到下一轮全局模型。
+
+在此基础上定义多模态输入与模态可见性。本文以 Multiphase CVA 过程数据为例，单样本输入为 $x\in\mathbb{R}^{24}$。按工业语义将特征划分为 $M=7$ 个模态（压力、流量、液位、密度、温度、阀门、电流），记第 $m$ 个模态的输入子向量为 $x^{(m)}\in\mathbb{R}^{d_m}$，满足 $\sum_{m=1}^{M}d_m=24$。为刻画不同客户端的模态可用性，定义客户端 $k$ 的模态可见向量 $v_k\in\{0,1\}^{M}$：当 $v_k^{(m)}=1$ 时表示模态 $m$ 可用，当 $v_k^{(m)}=0$ 时表示该模态缺失。实现中对缺失模态采用零向量占位，并在损失计算与推理融合中仅使用可见模态，避免缺失模态引入偏置。
+
+进一步明确模型参数构成。MoMu-FL 模型由全局共享的多模态主干与客户端私有模块两部分组成。全局共享部分（global backbone）参数记为 $w$；客户端私有的个性化分类头（p-head）参数记为 $\phi_k$，仅在本地更新，不参与服务器聚合。
+
+对于模型输出，对客户端 $k$ 的一个 batch 输入（仅使用可见模态），全局共享主干输出包括：融合模块 + g-head 的全局预测 logits $g\in\mathbb{R}^{C}$；第 $m$ 个模态不确定性头输出模态级 logits $z_m^{(u)}\in\mathbb{R}^{C}$ 以及对应的不确定性尺度（温度）$\sigma_m>0$。客户端私有 p-head 在第 $m$ 个模态表征上输出本地预测 logits $z_{p,m}\in\mathbb{R}^{C}$，推理阶段对可见模态集合 $M_k=\{m\mid v_k^{(m)}=1\}$ 的 $\{z_{p,m}\}$ 进行均值融合得到最终预测 logits。
+
+最后给出训练目标。客户端本地训练采用融合监督与不确定性感知的联合损失：
+\begin{equation}\label{eq:loss_total_ch3}
+L=L_g+\lambda_u L_u+\lambda_{ut} L_{ut},
+\end{equation}
+其中 $L_g$ 为融合模块 + g-head 的分类交叉熵；$L_u$ 为模态级不确定性头的辅助监督项，在可见模态上计算并取均值：
+\begin{equation}\label{eq:lu_ch3}
+L_u=\frac{1}{|M_k|}\sum_{m\in M_k}\mathrm{CE}\!\left(z^{(u)}_m,y\right).
+\end{equation}
+$L_{ut}$ 为不确定性感知的温度缩放损失，在可见模态上对 p-head logits 按 $\sigma_m$ 缩放并计算交叉熵：
+\begin{equation}\label{eq:lut_ch3}
+L_{ut}=\frac{1}{|M_k|}\sum_{m\in M_k}\mathrm{CE}\!\left(\frac{z_{p,m}}{\sigma_m},y\right).
+\end{equation}
+其中 $y$ 为真实标签，$\mathrm{CE}(\cdot,\cdot)$ 表示交叉熵，$\lambda_u,\lambda_{ut}$ 为权重系数。
+\subsection{总体方案}
+\subsubsection{MoMu-FL 架构总览}
+MoMu-FL 由服务器端与客户端两端协同完成。服务器端维护全局共享的多模态主干网络并负责聚合更新；客户端在接收全局参数后，结合本地数据与模态可见性 $v_k$ 进行训练并上传更新量。为适配客户端差异与部署端模态不一致问题，客户端额外维护个性化分类头（p-head），该部分参数不参与服务器聚合。整体架构实现了全局共享表征与本地个性化适配的协同，能够同时应对统计异构与模态缺失带来的挑战。
+
+\begin{figure}[H]
+  \centering
+  \setlength{\abovecaptionskip}{6pt}
+  \setlength{\belowcaptionskip}{0pt}
+  \includegraphics[width=\linewidth]{picture/momufl_framework.png}
+  \caption{MoMu-FL 框架结构示意：客户端在可见模态上进行本地训练并上传更新，服务器端采用 FedAvgM 动量聚合更新共享主干，个性化 p-head 仅保留在本地。}
+  \label{fig:momufl_framework}
+\end{figure}
+
+\subsubsection{全局多模态主干（Global backbone）}
+服务器端维护并聚合全局共享的多模态主干网络（global backbone）。在本文实现中，该主干由三类核心模块构成：\textbf{（1）7 个模态编码器} $\{f_m\}_{m=1}^{M}$，分别提取每个模态的表征；\textbf{（2）7 个模态不确定性头} $\{u_m\}_{m=1}^{M}$，在每个模态上输出分类 logits 与不确定性尺度（温度）$\sigma_m$；\textbf{（3）融合模块 + g-head}，对多模态表征进行融合并输出全局诊断 logits。该全局主干的参数在各客户端本地训练后上传至服务器，通过聚合得到下一轮的全局参数更新。
+
+对输入样本 $x$，首先对各模态子向量分别编码得到
+\begin{equation}\label{eq:modality_encoder}
+h_m=f_m(x^{(m)}),\quad m=1,\dots,M.
+\end{equation}
+其中 $M=7$，$f_m(\cdot)$ 为第 $m$ 个模态的编码器，$h_m$ 为对应的模态表征。随后，模态不确定性头 $u_m(\cdot)$ 基于 $h_m$ 输出该模态的分类 logits $z^{(u)}_m$ 以及对应的不确定性尺度（温度）$\sigma_m>0$，分别用于辅助监督与温度缩放相关训练目标。最后，将 $\{h_m\}$ 拼接并输入融合模块与 g-head 得到全局融合预测 logits $g$，用于主任务监督。
+
+训练阶段，客户端在本地同时更新全局主干参数与本地个性化头参数，并最小化联合损失。该联合损失由全局融合分类损失、模态级不确定性头的辅助监督项以及不确定性感知温度缩放损失共同构成，从而在 Non-IID 与模态缺失叠加条件下提升表征学习与优化过程的稳定性。
+
+\subsubsection{本地个性化头（Personalized Head, p-head）}
+考虑到不同客户端在数据分布、工况条件与可见模态组合上存在差异，MoMu-FL 在每个客户端引入本地个性化分类头（p-head）用于本地适配。实现上，p-head 由 7 个模态对应的线性分类头组成：对每个模态表征 $h_m$ 输出该模态的预测 logits
+\begin{equation}\label{eq:phead_logits_ch3}
+z_{p,m}=\mathrm{Head}_m(h_m),\quad m=1,\dots,M,
+\end{equation}
+其中 $\mathrm{Head}_m(\cdot)$ 仅在客户端本地更新，其参数不参与服务器端聚合。
+
+推理阶段仅对客户端可见模态集合对应的输出进行融合
+\begin{equation}\label{eq:mk_ch3}
+\mathcal{M}_k=\{m\mid v_k^{(m)}=1\}
+\end{equation}
+采用均值形式得到最终预测 logits：
+\begin{equation}\label{eq:phead_fusion_ch3}
+z_{p}=\frac{1}{|\mathcal{M}_k|}\sum_{m\in \mathcal{M}_k} z_{p,m}.
+\end{equation}
+该策略避免缺失模态参与决策而引入干扰，同时在“共享表征 + 本地适配”的结构下提升部署端的可用性与稳定性。
+
+训练阶段，p-head 的学习目标由 UT 损失（不确定性感知温度缩放损失）驱动。对于可见模态 $m\in\mathcal{M}_k$，利用该模态的不确定性尺度（温度）$\sigma_m$ 对 p-head logits 进行缩放，并计算交叉熵；对可见模态取均值得到
+\begin{equation}\label{eq:ut_loss_ch3}
+L_{ut}=\frac{1}{|\mathcal{M}_k|}\sum_{m\in\mathcal{M}_k}\mathrm{CE}\!\left(\frac{z_{p,m}}{\sigma_m},y\right),
+\end{equation}
+其中 $y$ 为真实标签，$\mathrm{CE}(\cdot,\cdot)$ 表示交叉熵。该设计使得当模态信息质量较差时（对应更大的 $\sigma_m$），缩放后的 logits 更保守，从而抑制过度自信并提升缺失条件下的鲁棒性；同时，UT 损失直接作用于 $\mathrm{Head}_m(\cdot)$ 的输出，促使各模态 p-head 学到可融合、可部署的本地决策边界。
+
+\subsection{实现流程}
+在完成架构与损失设计后，本节从数据预处理、模态异构模拟、客户端训练、服务器聚合与推理策略五个步骤，介绍 MoMu-FL 的完整执行流程。
+
+\subsubsection{数据预处理与联邦划分}
+首先进行数据预处理与联邦场景构造。使用 Multiphase CVA 数据集的 \texttt{.mat} 文件读取样本，并基于训练集统计量对 24 维特征做标准化处理。随后采用 Dirichlet 机制生成联邦划分以模拟 Non-IID：通过参数控制类别比例偏斜与样本量不均衡，并使用 EMD 指标对异构强度进行度量，从而构造可控的联邦评测场景。
+
+\subsubsection{客户端模态异构性模拟}
+为贴近工业现场传感器可用性差异，对每个客户端 $k$ 随机生成模态可见向量 $v_k$。在实现中按缺失概率随机丢弃模态，并约束每个客户端至少保留若干模态；训练与评估阶段根据 $v_k$ 对输入进行模态拆分，并对不可见模态置零。
+
+\subsubsection{第 $t$ 轮通信：客户端本地训练}
+在每一轮通信中，服务器先广播全局模型参数 $w_t$ 至参与集合 $\mathcal{S}_t$。对每个客户端 $k\in\mathcal{S}_t$，在本地进行若干轮迭代优化，同时更新共享主干参数与个性化头参数，并最小化联合损失。具体而言，$L_g$ 通过融合模块 + g-head 提供主任务监督并反向更新全局多模态主干；$L_u$ 为模态不确定性头的辅助监督项，用于增强模态级判别能力并更新全局主干中的不确定性头；$L_{ut}$ 为不确定性感知的温度缩放损失，其对 p-head 输出 logits 的温度缩放交叉熵提供直接梯度，从而驱动客户端私有 p-head 的学习。训练完成后，客户端上传共享主干更新，个性化头参数保留在本地以用于推理适配。
+
+\subsubsection{服务器端动量聚合（FedAvgM）}
+在收集到客户端更新后，服务器端执行动量聚合以平滑全局更新方向。服务器端收集客户端上传的更新量并进行动量聚合，以抑制 Non-IID 与部分参与带来的震荡。动量更新形式为
+\begin{equation}\label{eq:fedavgm_ch3}
+v_t=\beta v_{t-1}+\Delta_t,\qquad
+w_{t+1}=w_t-\eta_s v_t,
+\end{equation}
+其中 $\beta$ 为动量系数，$\eta_s$ 为服务器端步长，$\Delta_t$ 表示本轮聚合后的全局更新量。
+
+\subsubsection{评估与推理策略}
+在训练完成后，模型进入推理与评估阶段。推理阶段使用客户端本地的个性化头进行预测，并仅在可见模态集合 $M_k$ 上融合输出。该策略与训练时的模态缺失建模保持一致，可用于评估不同客户端在模态不一致条件下的实际部署性能。
+\subsection{小结}
+本章面向联邦工业故障诊断中的 Non-IID 与模态动态缺失问题，给出了 MoMu-FL 的结构设计、训练目标与端到端实现流程。方法在结构上采用 “全局共享多模态主干 + 客户端私有个性化头（p-head）” 的解耦：服务器端聚合共享主干以学习跨客户端通用表征，客户端保留 p-head 以适配模态组合与分布差异；推理阶段仅在可见模态集合上融合本地 p-head 输出，实现与训练缺失建模一致的部署评估。
+训练目标由联合损失构成，其中全局融合损失提供主任务监督，模态辅助损失强化模态级判别能力；同时，p-head 的训练由不确定性温度缩放损失驱动，抑制缺失与噪声条件下的过度自信并提升推理稳定性。联邦优化层面，服务器端采用 FedAvgM 动量聚合平滑轮间更新方向，从而缓解异构与部分参与带来的训练震荡。下一章将通过对比与消融实验验证上述关键机制在不同异构强度与缺失条件下的有效性。
+
+\clearpage
+\section{实验与结果}
+\subsection{Multiphase CVA 数据集介绍}
+\setlength{\parindent}{2em}
+本文选用 Multiphase CVA 工业过程故障诊断数据作为实验基准，该数据来源于对工业级三相流实验装置的过程监测与故障诊断研究\cite{ruizcarcel2015multiphase}。数据集刻画了多变量过程在正常运行与故障工况下的动态演化，适合作为联邦多模态诊断的评测载体。
+
+\textbf{（1）数据特征。}
+单样本包含 24 维连续过程变量，并按工程语义划分为 7 个粗粒度模态（压力、流量、液位、密度、温度、阀门与电流等），标签为多分类故障类型。该设置能够体现多源传感信息之间的互补性与耦合性。
+
+\textbf{（2）场景模拟与异构构造。}
+实验在联邦学习框架下构造跨客户端的统计异构（Non-IID）与模态缺失叠加场景：一方面通过 Dirichlet 划分等方式控制客户端间类别比例与样本量差异；另一方面通过客户端级模态随机缺失模拟传感器不可用或链路受限等情形，以评估模型在复合异构条件下的诊断性能。
+
+\textbf{（3）与本文方法的对应关系。}
+在该数据集上，可同时检验服务器端动量聚合对训练稳定性的影响、不确定性感知损失对弱信息模态的调节作用，以及个性化头在“可见模态组合不一致”条件下的本地适配能力。
+
+\subsection{实验设置}
+\setlength{\parindent}{2em}
+本章在 Multiphase CVA 数据上开展多组对比实验。训练与测试指标由 TensorBoard 记录，并通过脚本从标量 \texttt{metrics/accuracy\_round\_test} 中提取各通信轮次的测试准确率序列，用于绘制收敛曲线与汇总表格数值。
+
+\textbf{（1）数据划分与评测场景。}
+客户端划分采用四类典型 Non-IID 设置：\texttt{label\_skew}、\texttt{label\_skew\_strong}、\texttt{pathological} 以及 \texttt{qty\_label\_skew}；并在 \texttt{qty\_skew} 设置下补充数量偏斜相关对比曲线。每一类划分下进一步设置模态缺失概率 $p\in\{0.35,0.70\}$，且保证每个客户端至少保留 2 个模态，从而形成多组“统计异构 + 模态缺失”组合场景。
+
+\textbf{（2）缺失与归一化。}
+特征按训练集统计量进行 z-score 归一化；训练/测试划分比例由 \texttt{dataset\_args} 指定（默认 \texttt{test\_frac=0.2}）。模态可见性由客户端掩码控制，缺失模态在实现中以零向量占位，并在损失与推理中仅使用可见模态。
+
+\textbf{（3）超参数与通信轮次。}
+客户端数 $K=20$，本地训练 epoch 数 $E=3$；客户端优化器为 Adam（学习率 $10^{-3}$）。服务器端采用 FedAvgM，动量系数 $\beta=0.9$、服务器步长 $\eta_s=1.0$；损失权重 $\lambda_u=\lambda_{ut}=0.5$。标签偏斜、强标签偏斜与病理式划分等场景取 $T=80$；数量偏斜与数量—标签联合偏斜等场景取 $T=50$，并在曲线对比中与 FedAvg 的第 50 轮结果对齐（见数量—标签联合偏斜场景说明）。
+
+\textbf{（4）评估指标。}
+与实现一致，报告联邦测试集加权平均准确率：各客户端在可见模态上使用个性化头推理，再按客户端样本量加权平均（\texttt{get\_acc\_avg}）。
+
+\textbf{（5）数量—标签联合偏斜场景的通信轮数说明。}
+\texttt{qty\_label\_skew} 场景下，MoMu-FL、FedAvgM 与 FedProx 的存档 run 为 $T=50$；FedAvg 对应存档为 $T=80$。为统一对比标准，本章在表格与相关曲线图中对 FedAvg 取第 50 轮测试准确率，并将曲线截取至第 50 轮（见图~\ref{fig:qtyconv}）。
+
+\subsection{对比方法}
+为评估 MoMu-FL 的整体性能与关键组件作用，本文选取以下方法进行对比：
+
+\textbf{（1）MoMu-FL（本文方法）。}
+在全局多模态主干上引入不确定性感知辅助监督与温度缩放项，客户端保留个性化分类头（p-head）；服务器端采用 FedAvgM 动量聚合；推理阶段对可见模态的 p-head logits 取均值。
+
+\textbf{（2）FedAvgM。}
+与 MoMu-FL 共享同一多模态骨干与联邦调度实现，但不启用 MoMu-FL 的联合损失与 p-head 推理路径。
+
+\textbf{（3）FedProx。}
+经典近端正则化联邦优化基线\cite{li2020fedprox}，在同一数据集与划分上训练。
+
+\textbf{（4）FedAvg。}
+标准联邦平均基线，不使用服务器动量与近端正则，用于衡量动量聚合与近端正则等方法相对经典聚合的改进幅度。
+
+\subsection{结果展示与数据分析}
+
+\begin{table}[H]
+  \centering
+  \caption{十类场景下各方法测试集加权平均准确率（数值由 TensorBoard 事件文件读取）。加粗为同行最优。}
+  \label{tab:main}
+  {\small
+  \setlength{\tabcolsep}{3.5pt}
+  \renewcommand{\arraystretch}{1.15}
+  \begin{tabular}{p{0.52\linewidth}cccc}
+    \toprule
+    场景（划分 + 模态缺失 $p$ + 最少保留模态数） & MoMu-FL & FedAvg & FedAvgM & FedProx \\
+    \midrule
+    标签偏斜，$p=0.35$，$\min=2$（$T=80$） & \textbf{0.911} & 0.726 & 0.859 & 0.727 \\
+    标签偏斜，$p=0.70$，$\min=2$（$T=80$） & \textbf{0.851} & 0.573 & 0.674 & 0.574 \\
+    强标签偏斜，$p=0.35$，$\min=2$（$T=80$） & \textbf{0.971} & 0.605 & 0.814 & 0.607 \\
+    强标签偏斜，$p=0.70$，$\min=2$（$T=80$） & \textbf{0.948} & 0.424 & 0.732 & 0.425 \\
+    病理式划分，$p=0.35$，$\min=2$（$T=80$） & \textbf{0.958} & 0.678 & 0.705 & 0.678 \\
+    病理式划分，$p=0.70$，$\min=2$（$T=80$） & \textbf{0.944} & 0.469 & 0.706 & 0.470 \\
+    数量偏斜，$p=0.35$，$\min=2$（$T=50$） & \textbf{0.880} & 0.787 & 0.817 & 0.788 \\
+    数量偏斜，$p=0.70$，$\min=2$（$T=50$） & \textbf{0.823} & 0.619 & 0.696 & 0.619 \\
+    数量+标签联合偏斜，$p=0.35$，$\min=2$（$T=50$） & \textbf{0.922} & 0.621 & 0.745 & 0.622 \\
+    数量+标签联合偏斜，$p=0.70$，$\min=2$（$T=50$） & \textbf{0.908} & 0.575 & 0.697 & 0.576 \\
+    \bottomrule
+  \end{tabular}
+  }
+\end{table}
+
+各方法在不同划分与缺失强度下的测试集加权平均准确率汇总见表~\ref{tab:main}。由表可见，在本文设定的各组场景中，MoMu-FL 的准确率均为同行最优（加粗项）。
+
+\textbf{实验结果分析：}\par
+\textbf{（1）强异构与重缺失下的优势。}\par
+以强标签偏斜且 $p=0.70$ 为例，MoMu-FL 达到 $0.948$，相对 FedAvg（$0.424$）与 FedAvgM（$0.732$）分别提升约 $123.6\%$ 与 $29.5\%$（相对提升按 $(a-b)/b$ 计算）。该场景同时叠加显著标签偏斜与高缺失概率，更能反映复合异构条件下的诊断难度。
+
+\textbf{（2）缺失鲁棒性。}
+当缺失概率由 $p=0.35$ 增至 $p=0.70$ 时，各方法准确率普遍下降。以标签偏斜划分为例，FedAvgM 由 $0.859$ 降至 $0.674$，相对下降约 $21.5\%$；MoMu-FL 由 $0.911$ 降至 $0.851$，相对下降约 $6.6\%$，表明在相同缺失强度变化下，MoMu-FL 的性能衰减更小。
+
+为从训练动态角度补充说明，图~\ref{fig:lsconv}--图~\ref{fig:qtyconv} 给出 \texttt{label\_skew}、\texttt{label\_skew\_strong}、\texttt{pathological} 与 \texttt{qty\_label\_skew} 等划分在 $p=0.35/0.70$ 下的收敛曲线；图~\ref{fig:qtyskewconv} 给出 \texttt{qty\_skew} 场景曲线。图~\ref{fig:mmiss} 与图~\ref{fig:hetero} 进一步从模态缺失敏感性与划分类型敏感性角度展示各方法的终值差异。
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{picture/exp_figs/fig4_1_label_skew_convergence.pdf}
+  \caption{\texttt{label\_skew} 条件下 MoMu-FL 与三种基线方法的测试集准确率—通信轮次曲线（分别为 $p=0.35$ 与 $p=0.70$ 子图）。}
+  \label{fig:lsconv}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{picture/exp_figs/fig4_2_label_skew_strong_convergence.pdf}
+  \caption{\texttt{label\_skew\_strong} 条件下 MoMu-FL 与三种基线方法的测试集准确率—通信轮次曲线（分别为 $p=0.35$ 与 $p=0.70$ 子图）。}
+  \label{fig:lssconv}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{picture/exp_figs/fig4_3_pathological_convergence.pdf}
+  \caption{\texttt{pathological} 条件下 MoMu-FL 与三种基线方法的测试集准确率—通信轮次曲线（分别为 $p=0.35$ 与 $p=0.70$ 子图）。}
+  \label{fig:pathconv}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{picture/exp_figs/fig4_5_qty_skew_convergence.pdf}
+  \caption{\texttt{qty\_skew} 条件下 MoMu-FL 与三种基线方法的测试集准确率—通信轮次曲线（分别为 $p=0.35$ 与 $p=0.70$ 子图，横轴统一展示 0--50 轮）。}
+  \label{fig:qtyskewconv}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{picture/exp_figs/fig4_4_qty_label_skew_convergence.pdf}
+  \caption{\texttt{qty\_label\_skew} 条件下 MoMu-FL 与三种基线方法的测试集准确率—通信轮次曲线（分别为 $p=0.35$ 与 $p=0.70$ 子图，横轴统一展示 0--50 轮）。}
+  \label{fig:qtyconv}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{picture/exp_figs/fig4_6_modality_sensitivity.pdf}
+  \caption{强标签偏斜划分下，模态缺失概率 $p=0.35$ 与 $p=0.70$ 的最终测试准确率对比。}
+  \label{fig:mmiss}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.95\linewidth]{picture/exp_figs/fig4_7_hetero_sensitivity.pdf}
+  \caption{$p=0.35$ 时不同 Non-IID 划分下的最终测试准确率对比（包含新增 \texttt{qty\_skew} 场景；数量—标签联合偏斜场景中 MoMu-FL 使用 $T=50$ 存档结果）。}
+  \label{fig:hetero}
+\end{figure}
+
+\subsection{消融实验}
+\setlength{\parindent}{2em}
+为验证关键模块的贡献，本节在强标签偏斜（\texttt{label\_skew\_strong}）与数量—标签联合偏斜（\texttt{qty\_label\_skew}）两类典型划分下开展消融对比，并选取 $p\in\{0.35,0.70\}$ 两档缺失强度。消融项包括：（1）去掉服务器动量（动量系数置零）；（2）去掉不确定性感知相关损失（两项不确定性相关损失权重均置零）。评估指标与全章一致，均为联邦测试集加权平均准确率，结果见表~\ref{tab:ablation}；收敛过程见图~\ref{fig:abl_lss} 与图~\ref{fig:abl_qtyls}。
+
+\begin{table}[H]
+  \centering
+  \caption{消融实验最终测试准确率对比（加权平均准确率；加粗为同行最优）。}
+  \label{tab:ablation}
+  {\small
+  \setlength{\tabcolsep}{3.2pt}
+  \renewcommand{\arraystretch}{1.12}
+  \resizebox{\linewidth}{!}{%
+  \begin{tabular}{p{0.48\linewidth}ccc}
+    \toprule
+    场景（划分 + 模态缺失 $p$） & MoMu-FL & w/o momentum & w/o uncertainty loss \\
+    \midrule
+    强标签偏斜，$p=0.35$（$T=80$） & \textbf{0.971} & 0.961 & 0.141 \\
+    强标签偏斜，$p=0.70$（$T=80$） & \textbf{0.948} & 0.900 & 0.170 \\
+    数量+标签联合偏斜，$p=0.35$（$T=50$） & \textbf{0.922} & 0.838 & 0.182 \\
+    数量+标签联合偏斜，$p=0.70$（$T=50$） & \textbf{0.908} & 0.820 & 0.094 \\
+    \bottomrule
+  \end{tabular}
+  }
+  }
+\end{table}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{picture/exp_figs/fig4_ablation_lss.pdf}
+  \caption{\texttt{label\_skew\_strong} 条件下的消融对比收敛曲线（$p=0.35$ 与 $p=0.70$ 子图）。}
+  \label{fig:abl_lss}
+\end{figure}
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.98\linewidth]{picture/exp_figs/fig4_ablation_qtyls.pdf}
+  \caption{\texttt{qty\_label\_skew} 条件下的消融对比收敛曲线（$p=0.35$ 与 $p=0.70$ 子图）。}
+  \label{fig:abl_qtyls}
+\end{figure}
+
+\textbf{消融实验分析：}\par
+\textbf{（1）不确定性感知模块的作用。}\par
+由表~\ref{tab:ablation} 可见，去掉不确定性感知相关损失后，最终准确率出现显著下降。例如强标签偏斜且 $p=0.35$ 时，MoMu-FL 为 $0.971$，而去掉不确定性损失后为 $0.141$，说明在模态缺失与异构叠加条件下，基于温度缩放的校准项对维持有效优化信号具有关键作用\cite{kendall2017uncertainties,guo2017calibration}。
+
+\textbf{（2）服务器端动量的稳定性贡献。}
+去掉动量后，四组设置下终值均出现不同程度下降（例如强标签偏斜 $p=0.35$ 时由 $0.971$ 降至 $0.961$，强标签偏斜 $p=0.70$ 时由 $0.948$ 降至 $0.900$）。结合图~\ref{fig:abl_lss} 与图~\ref{fig:abl_qtyls} 的曲线形态，动量机制有助于平滑轮间更新并缓解训练震荡，从而改善收敛稳定性\cite{reddi2020fedopt}。
+
+\textbf{（3）收敛过程与最终效果的一致性。}
+综合表~\ref{tab:ablation} 与消融曲线可见，完整 MoMu-FL 在终值与收敛速度上均优于消融变体，表明“动量聚合 + 不确定性感知鲁棒学习 + 个性化融合推理”在本文实验设置下具有互补性。
+
+\subsection{分析讨论}
+\setlength{\parindent}{2em}
+基于表~\ref{tab:main}、表~\ref{tab:ablation} 以及各收敛曲线，可从以下角度归纳实验现象：
+
+\textbf{（1）聚合策略与收敛速度。}
+在多种划分下，引入服务器动量的 FedAvgM 相对 FedAvg 通常具有更快进入稳定区间或更高的终值表现；MoMu-FL 在多数场景中进一步优于 FedAvgM。该趋势与图~\ref{fig:lsconv}--图~\ref{fig:qtyconv} 所示的训练动态相一致，说明在 Non-IID 与缺失叠加条件下，平滑全局更新方向有助于改善联邦训练过程。
+
+\textbf{（2）不确定性感知的有效性。}
+消融结果表明，不确定性感知相关损失对最终准确率影响显著；结合 MoMu-FL 在重缺失（$p=0.70$）场景下相对基线更小的性能衰减，可以认为该机制有助于降低弱信息模态对决策边界的扰动，从而提升缺失条件下的可用性。
+
+\textbf{（3）个性化头的适配能力。}
+MoMu-FL 在推理阶段采用客户端私有 p-head，并在可见模态集合上进行 logits 融合，使模型能够随客户端输入模态组合变化进行本地适配。该策略与训练阶段的可见模态掩码设置一致，有助于缓解“全局单一决策头难以同时适配所有客户端”的问题。
+
+\textbf{（4）模态缺失与划分类型的影响。}
+图~\ref{fig:mmiss} 与图~\ref{fig:hetero} 进一步显示，当缺失概率增大或划分异构增强时，各方法性能普遍承压；MoMu-FL 在多数对比条件下仍保持相对较高水平。图~\ref{fig:qtyconv} 表明在数量—标签联合偏斜场景下，MoMu-FL 的收敛曲线整体高于三种基线方法，与表~\ref{tab:main} 的终值排序一致。
+
+\subsection{小结}
+\setlength{\parindent}{2em}
+本章在 Multiphase CVA 数据集上给出了多类 Non-IID 划分与模态缺失强度下的对比实验，并结合收敛曲线、敏感性与消融分析对 MoMu-FL 的训练动态与终值表现进行了讨论。实验结果表明，在本文设定的评测场景中，MoMu-FL 能够取得更高的联邦测试加权平均准确率，并在强异构与重缺失组合条件下表现出相对更稳健的性能变化趋势。下一章对全文工作进行总结并讨论后续研究方向。
+
+\clearpage
+\section{总结与展望}
+\subsection{全文总结}
+\setlength{\parindent}{2em}
+本文围绕“基于联邦学习的工业故障诊断方法研究”这一主题，针对工业物联网环境下数据隐私、统计异构 (Non-IID) 及模态不完备等核心瓶颈开展研究。通过构建动量驱动的多模态联邦学习框架 MoMu-FL，在保护数据主权的前提下，实现了对复杂工业设备状态的稳健协同诊断。全文主要工作及结论归纳如下：
+
+\begin{itemize}
+  \item \textbf{构建了适配复合异构环境的联邦优化机制：} 针对 Non-IID 分布导致的全局模型收敛震荡问题，本文引入了服务器端动量聚合策略 (FedAvgM)。第四章收敛曲线显示，相较于标准 FedAvg，动量机制通过对更新轨迹执行低通滤波，有效降低了轮间更新方向的随机抖动，从而提升了联邦训练在极端工况偏移下的收敛稳定性。
+  \item \textbf{提出了基于物理语义的多模态协同诊断建模方案：} 针对单一信号在早期故障诊断中的信息掩蔽问题，本文按工业语义构建了分模态编码器与全局融合主干。实验证实，多模态特征融合能够有效挖掘传感器间的时空互补性，即便在局部物理通道受限时，仍能提供多维度的判别证据。
+  \item \textbf{设计了具备缺失鲁棒性的训练与推理机制：} 针对传感器可用性不一致导致的模态缺失挑战，本文通过不确定性感知的温度缩放损失与本地个性化头 (p-head) 实现了架构适配。消融实验数据表明，当移除不确定性感知模块后，模型在重缺失 ($p = 0.70$) 场景下的准确率会出现跨数量级的退化。这证明了利用温度缩放对弱信息模态进行自适应降权是维持诊断可靠性的物理基础。
+  \item \textbf{验证了方法在极端场景下的诊断韧性：} 在多相流过程故障诊断基准 Multiphase CVA 上的测试结果表明，MoMu-FL 在全部八类异构场景下均优于对比基线。特别是在“强标签偏斜+高缺失概率”的严苛组合下，本文方法展现出明显的领先优势，验证了所提框架在工业联邦部署中的可行性与有效性。
+\end{itemize}
+
+\subsection{未来展望}
+\setlength{\parindent}{2em}
+尽管本文在联邦多模态故障诊断方面取得了一定进展，但基于实验中的长尾现象与工程局限，后续研究可从以下方向拓展：
+
+\begin{itemize}
+  \item \textbf{复杂缺失模式下的动态校准：} 本文主要探讨了静态的客户端级随机缺失。未来可进一步研究时间相关的间歇性缺失、传感器零点漂移导致的“软缺失”情形，并探索在线不确定性校准策略，以应对更复杂的工业现场环境。
+  \item \textbf{联邦系统的公平性与个性化平衡：} 实验观察到不同客户端间的性能仍存在一定程度的方差。后续可引入基于最差客户端性能优化的公平性指标，利用元学习或聚类策略进一步增强个性化头的适配精度。
+  \item \textbf{通信效率与系统异构适配：} 针对工业现场算力差异显著的特点，研究与 MoMu-FL 兼容的通信压缩算法及异步聚合机制，旨在降低跨主体协作的带宽负担并提升系统的掉队容错能力。
+  \item \textbf{联邦场景下的隐私增强与内生安全：} 在现有范式基础上，探索差分隐私 (DP) 与多模态鲁棒表征的结合点，提升模型在潜在成员推断攻击或恶意客户端注入噪声干扰时的鲁棒性与可信度。
+\end{itemize}
+
+% -------------------- 参考文献（保留格式占位） --------------------
+\clearpage
+\begin{thebibliography}{99}
+\bibitem{mcmahan2017fedavg} McMahan B, Moore E, Ramage D, et al. Communication-efficient learning of deep networks from decentralized data[C]. Proceedings of the 20th International Conference on Artificial Intelligence and Statistics (AISTATS). Fort Lauderdale: PMLR, 2017.
+\bibitem{reddi2020fedopt} Reddi S J, Charles Z, Zaheer M, et al. Adaptive federated optimization[J]. arXiv preprint arXiv:2003.00295, 2020.
+\bibitem{kairouz2021advances} Kairouz P, McMahan H B, Avent B, et al. Advances and open problems in federated learning[J]. Foundations and Trends\textsuperscript{\textregistered} in Machine Learning, 2021, 14(1--2): 1--210.
+\bibitem{li2020fedprox} Li T, Sahu A K, Talwalkar A, et al. Federated optimization in heterogeneous networks[J]. Proceedings of Machine Learning and Systems, 2020, 2: 429--450.
+\bibitem{zhao2018fednonid} Zhao Y, Li M, Lai L, et al. Federated learning with non-IID data[J]. arXiv preprint arXiv:1806.00582, 2018.
+\bibitem{fallah2020personalized} Fallah A, Mokhtari A, Ozdaglar A. Personalized federated learning with theoretical guarantees: A model-agnostic meta-learning approach[C]. Advances in Neural Information Processing Systems (NeurIPS). Vancouver: Curran Associates, 2020.
+\bibitem{baltrusaitis2019multimodal} Baltru\v{s}aitis T, Ahuja C, Morency L P. Multimodal machine learning: A survey and taxonomy[J]. IEEE Transactions on Pattern Analysis and Machine Intelligence, 2019, 41(2): 423--443.
+\bibitem{ngiam2011multimodal} Ngiam J, Khosla A, Kim M, et al. Multimodal deep learning[C]. Proceedings of the 28th International Conference on Machine Learning (ICML). Bellevue: Omnipress, 2011.
+\bibitem{kendall2017uncertainties} Kendall A, Gal Y. What uncertainties do we need in Bayesian deep learning for computer vision?[C]. Advances in Neural Information Processing Systems (NeurIPS). Long Beach: Curran Associates, 2017.
+\bibitem{guo2017calibration} Guo C, Pleiss G, Sun Y, et al. On calibration of modern neural networks[C]. Proceedings of the 34th International Conference on Machine Learning (ICML). Sydney: PMLR, 2017.
+\bibitem{wang2021flsurvey} Wang J, Yurochkin M, Sun Y, et al. Federated learning with matched averaging[J]. International Conference on Learning Representations (ICLR) Workshop, 2021.
+\bibitem{jan2019faultsurvey} Lei Y, Yang B, Jiang X, et al. Applications of machine learning to machine fault diagnosis: A review and roadmap[J]. Mechanical Systems and Signal Processing, 2020, 138: 106587.
+\bibitem{zhang2020deepfd} Zhang W, Li C, Peng G, et al. A deep convolutional neural network with new training methods for bearing fault diagnosis under noisy environment and different working load[J]. Mechanical Systems and Signal Processing, 2018, 100: 439--453.
+\bibitem{raja2020multimodalmissing} Ma J, Tang S, Chen J, et al. Learning with missing modalities: A review and taxonomy[J]. arXiv preprint arXiv:2007.06655, 2020.
+\bibitem{bonawitz2017secureagg} Bonawitz K, Ivanov V, Kreuter B, et al. Practical secure aggregation for privacy-preserving machine learning[C]. Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security (CCS). Dallas: ACM, 2017.
+\bibitem{smith2015cwru} Smith W A, Randall R B. Rolling element bearing diagnostics using the Case Western Reserve University data: A benchmark study[J]. Mechanical Systems and Signal Processing, 2015, 64--65: 100--131.
+\bibitem{lessmeier2016paderborn} Lessmeier C, Kimotho J K, Zimmer D, Sextro W. Condition monitoring of bearing damage in electromechanical drive systems by using motor current signals of electric motors: A benchmark data set for data-driven classification[C]. European Conference of the Prognostics and Health Management Society. Bilbao, 2016.
+\bibitem{rubner2000emd} Rubner Y, Tomasi C, Guibas L J. The earth mover's distance as a metric for image retrieval[J]. International Journal of Computer Vision, 2000, 40(2): 99--121.
+\bibitem{vandermaaten2008tsne} van der Maaten L, Hinton G. Visualizing data using t-SNE[J]. Journal of Machine Learning Research, 2008, 9: 2579--2605.
+\bibitem{hsu2019measuring} Hsu T M H, Qi H, Brown M. Measuring the effects of non-identical data distribution for federated visual classification[J]. arXiv preprint arXiv:1909.06335, 2019.
+\bibitem{karimireddy2020scaffold} Karimireddy S P, Kale S, Mohri M, et al. SCAFFOLD: Stochastic controlled averaging for federated learning[C]. Proceedings of the 37th International Conference on Machine Learning (ICML). PMLR, 2020: 5132--5143.
+\bibitem{wang2020fednova} Wang J, Liu Q, Liang H, et al. Tackling the objective inconsistency problem in heterogeneous federated optimization[C]. Advances in Neural Information Processing Systems (NeurIPS). 2020.
+\bibitem{acar2021feddyn} Acar D A E, Zhao Y, Matas R, et al. Federated learning based on dynamic regularization[C]. International Conference on Learning Representations (ICLR). 2021.
+\bibitem{arivazhagan2019fedper} Arivazhagan M G, Aggarwal V, Singh A K, et al. Federated learning with personalization layers[J]. arXiv preprint arXiv:1912.00818, 2019.
+\bibitem{collins2021fedrep} Collins L, Hassani H, Mokhtari A, et al. Exploiting shared representations for personalized federated learning[C]. Proceedings of the 38th International Conference on Machine Learning (ICML). PMLR, 2021: 2089--2100.
+\bibitem{liang2020lgfedavg} Liang P P, Liu T, Ziyin L, et al. Think locally, act globally: Federated learning with local and global representations[J]. arXiv preprint arXiv:2001.01523, 2020.
+\bibitem{li2021ditto} Li T, Hu S, Beirami A, et al. Ditto: Fair and robust federated learning through personalization[C]. Proceedings of the 38th International Conference on Machine Learning (ICML). PMLR, 2021: 6357--6368.
+\bibitem{li2021moon} Li Q, He B, Song D. Model-contrastive federated learning[C]. Proceedings of the IEEE/CVF Conference on Computer Vision and Pattern Recognition (CVPR). 2021: 10713--10722.
+\bibitem{tan2022fedproto} Tan Y, Long G, Liu L, et al. FedProto: Federated prototype learning across heterogeneous clients[C]. Proceedings of the AAAI Conference on Artificial Intelligence (AAAI). 2022, 36(8): 8432--8440.
+\bibitem{geyer2017dpfl} Geyer R C, Klein T, Nabi M. Differentially private federated learning: A client level perspective[J]. arXiv preprint arXiv:1712.07557, 2017.
+\bibitem{ruizcarcel2015multiphase} Ruiz-C\'arcel C, Cao Y, Mba D, Lao L, Samuel R T. Statistical process monitoring of a multiphase flow facility[J]. Control Engineering Practice, 2015, 42: 74--88. doi:10.1016/j.conengprac.2015.04.012.
+\end{thebibliography}
+\newpage
+
+% -------------------- 外文资料/译文/致谢（按示例保留） --------------------
+\section*{外文资料}
+\vspace{10cm}
+\newpage
+
+\section*{中文译文}
+\vspace{10cm}
+\newpage
+
+\section*{致\quad 谢}
+\vspace{10cm}
+
+\end{document}
+

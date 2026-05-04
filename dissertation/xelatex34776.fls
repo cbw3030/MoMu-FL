@@ -1,0 +1,5 @@
+PWD D:/Fault diagnosis project/MoMu-FL/dissertation
+INPUT d:/texlive/2024/texmf.cnf
+INPUT d:/texlive/2024/texmf-dist/web2c/texmf.cnf
+INPUT d:/texlive/2024/texmf-var/web2c/xetex/xelatex.fmt
+INPUT thesis_template.tex

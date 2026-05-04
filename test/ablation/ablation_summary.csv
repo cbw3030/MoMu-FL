@@ -1,0 +1,13 @@
+scenario,p,variant,logdir,final_acc
+Ablation on label_skew_strong,p=0.35,MoMu-FL,D:\Fault diagnosis project\MoMu-FL\test\cmp_lss_p35\baseline\momu-fl\runs\2026-04-06_21-36-29__fw_fed-new__ds_multiphase_cva__md_mlp_tabular__pt_lss__mmhet_p35_mk2__srvM90__K20__R80__E3,0.9714240431785583
+Ablation on label_skew_strong,p=0.35,w/o momentum,D:\Fault diagnosis project\MoMu-FL\test\cmp_lss_p35\nomom\runs\ab_nomom_lss_p035_r80,0.9608564972877502
+Ablation on label_skew_strong,p=0.35,w/o uncertainty loss,D:\Fault diagnosis project\MoMu-FL\test\cmp_lss_p35\nolu_nout\runs\ab_nolu_nout_lss_p035_r80,0.14109870791435242
+Ablation on label_skew_strong,p=0.70,MoMu-FL,D:\Fault diagnosis project\MoMu-FL\test\cmp_lss_p70\baseline\momu-fl\runs\2026-04-06_20-21-55__fw_fed-new__ds_multiphase_cva__md_mlp_tabular__pt_lss__mmhet_p70_mk2__srvM90__K20__R80__E3,0.9483495354652405
+Ablation on label_skew_strong,p=0.70,w/o momentum,D:\Fault diagnosis project\MoMu-FL\test\cmp_lss_p70\nomom\runs\ab_nomom_lss_p070_r80,0.9002612233161926
+Ablation on label_skew_strong,p=0.70,w/o uncertainty loss,D:\Fault diagnosis project\MoMu-FL\test\cmp_lss_p70\nolu_nout\runs\ab_nolu_nout_lss_p070_r80,0.17011003196239471
+Ablation on qty_label_skew,p=0.35,MoMu-FL,D:\Fault diagnosis project\MoMu-FL\test\cmp_qtyls_p35\baseline\momu-fl\runs\2026-04-14_20-02-06__fw_fed-new__ds_multiphase_cva__md_mlp_tabular__pt_qty_label_skew__mmhet_p35_mk2__srvM90__K20__R50__E3,0.9223462343215942
+Ablation on qty_label_skew,p=0.35,w/o momentum,D:\Fault diagnosis project\MoMu-FL\test\cmp_qtyls_p35\nomom\runs\ab_nomom_qtyls_p035_r50,0.8384785652160645
+Ablation on qty_label_skew,p=0.35,w/o uncertainty loss,D:\Fault diagnosis project\MoMu-FL\test\cmp_qtyls_p35\nolu_nout\runs\ab_nolu_nout_qtyls_p035_r50,0.18233990669250488
+Ablation on qty_label_skew,p=0.70,MoMu-FL,D:\Fault diagnosis project\MoMu-FL\test\cmp_qtyls_p70\baseline\momu-fl\runs\2026-04-14_20-02-37__fw_fed-new__ds_multiphase_cva__md_mlp_tabular__pt_qty_label_skew__mmhet_p70_mk2__srvM90__K20__R50__E3,0.9084144830703735
+Ablation on qty_label_skew,p=0.70,w/o momentum,D:\Fault diagnosis project\MoMu-FL\test\cmp_qtyls_p70\nomom\runs\ab_nomom_qtyls_p070_r50,0.8204306364059448
+Ablation on qty_label_skew,p=0.70,w/o uncertainty loss,D:\Fault diagnosis project\MoMu-FL\test\cmp_qtyls_p70\nolu_nout\runs\ab_nolu_nout_qtyls_p070_r50,0.09407900273799896

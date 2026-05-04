@@ -1,0 +1,40 @@
+{
+  "tag": "metrics/accuracy_round_test",
+  "runs": [
+    {
+      "run": "baseline_fedavg\\runs\\2026-04-05_20-20-44__ds_multiphase_cva__md_mlp_tabular__pt_label_skew__mmhet_p70_mk2__bl_fedavg__K20__R80__E3",
+      "final_step": 80,
+      "final_test_acc": 0.5732209086418152
+    },
+    {
+      "run": "baseline_fedavg\\runs\\2026-04-14_17-20-54__ds_multiphase_cva__md_mlp_tabular__pt_label_skew__mmhet_p70_mk2__bl_fedavg__K20__R80__E3",
+      "final_step": 80,
+      "final_test_acc": 0.5732209086418152
+    },
+    {
+      "run": "baseline_fedavgm\\runs\\2026-04-04_21-59-34__ds_multiphase_cva__md_mlp_tabular__pt_label_skew__mmhet_p70_mk2__bl_fedavgm__K20__R80__E3",
+      "final_step": 80,
+      "final_test_acc": 0.6735929846763611
+    },
+    {
+      "run": "baseline_fedavgm\\runs\\2026-04-05_20-10-18__ds_multiphase_cva__md_mlp_tabular__pt_label_skew__mmhet_p70_mk2__bl_fedavgm__K20__R80__E3",
+      "final_step": 80,
+      "final_test_acc": 0.6735929846763611
+    },
+    {
+      "run": "baseline_fedprox\\runs\\2026-04-04_22-21-35__ds_multiphase_cva__md_mlp_tabular__pt_label_skew__mmhet_p70_mk2__bl_fedprox__K20__R80__E3",
+      "final_step": 80,
+      "final_test_acc": 0.5744478702545166
+    },
+    {
+      "run": "momu-fl\\runs\\2026-04-05_19-21-57__fw_fed-new__ds_multiphase_cva__md_mlp_tabular__pt_label_skew__mmhet_p70_mk2__K20__R80__E3",
+      "final_step": 80,
+      "final_test_acc": 0.5710045099258423
+    },
+    {
+      "run": "momu-fl\\runs\\2026-04-05_20-42-43__fw_fed-new__ds_multiphase_cva__md_mlp_tabular__pt_label_skew__mmhet_p70_mk2__srvM90__K20__R80__E3",
+      "final_step": 80,
+      "final_test_acc": 0.851341724395752
+    }
+  ]
+}
